@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vokabeltrainer Omar Nina" />
+  <title>Vokabeltrainer Omar Nina</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(80px + var(--safe-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 14px 16px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 1.08rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .panel h2 { font-size: 1rem; margin: 0 0 12px 0; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+    .sub-label { font-size: 0.8rem; color: var(--text-muted); margin: 10px 0 6px 0; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Language Selector */
+    .lang-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .lang-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    /* Daily Limits & Sliders */
+    .challenge-bar-wrap {
+      background: var(--surface-2);
+      height: 10px;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .challenge-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .slider-block {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+    .slider-val {
+      font-weight: 700;
+      color: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .goal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .extend-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Stats Row */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: var(--surface); padding: 12px 8px; border-radius: 14px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+    .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+    .stat-num.danger { color: var(--danger); }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Topic Chips */
+    .topic-list { display: flex; flex-direction: column; gap: 8px; }
+    .topic-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface-2); padding: 12px 14px; border-radius: 12px;
+      cursor: pointer; border: 2px solid transparent; transition: 0.15s;
+    }
+    .topic-item.selected { border-color: var(--primary); background: rgba(16, 185, 129, 0.14); }
+    .topic-info { display: flex; flex-direction: column; }
+    .topic-title { font-weight: 600; font-size: 0.98rem; }
+    .topic-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .badge {
+      font-size: 0.72rem; padding: 3px 8px; border-radius: 99px; font-weight: 600;
+      background: rgba(255,255,255,0.1); color: var(--text);
+    }
+    .badge.neglected { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .badge.due { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .badge.adv { background: rgba(56, 189, 248, 0.18); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+
+    /* Controls / Segmented & Multi-Select Chips */
+    .seg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .seg-group.two-col { grid-template-columns: repeat(2, 1fr); }
+    .seg-btn {
+      background: var(--surface-2); color: var(--text-muted); border: none;
+      padding: 10px 6px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--accent); color: #0f172a; }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip-btn {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1.5px solid transparent;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: #a7f3d0;
+      border-color: var(--primary);
+    }
+    .grammar-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+    .hint-box {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 10px;
+    }
+    .mini-link {
+      background: none; border: none; color: var(--accent);
+      font-size: 0.76rem; font-weight: 600; cursor: pointer; padding: 0;
+    }
+
+    /* Primary Buttons */
+    .btn {
+      width: 100%; padding: 15px; border: none; border-radius: 14px;
+      font-size: 1rem; font-weight: 700; cursor: pointer; transition: transform 0.1s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--primary); color: #064e3b; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); margin-top: 10px; }
+    .btn-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); margin-top: 10px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); margin-top: 10px; }
+    .btn-small { width: auto; padding: 10px 14px; font-size: 0.88rem; border-radius: 11px; margin-top: 0; }
+
+    .card-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .card-nav-row .btn { margin-top: 0; padding: 13px; font-size: 0.92rem; }
+
+    /* Study Card */
+    .flashcard {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px 18px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .audio-controls { display: flex; align-items: center; gap: 6px; }
+    .tts-btn {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tts-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .tts-btn.speaking {
+      background: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+      border-color: var(--primary);
+    }
+    .speed-btn {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tts-status {
+      font-size: 0.76rem;
+      color: var(--warn);
+      text-align: center;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+    .card-prompt { text-align: center; margin: 18px 0; }
+    .prompt-tag {
+      display: inline-block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 4px 10px; border-radius: 8px; background: rgba(56, 189, 248, 0.15); color: var(--accent);
+      margin-bottom: 10px; font-weight: 700;
+    }
+    .prompt-main { font-size: 1.55rem; font-weight: 700; line-height: 1.3; }
+    .prompt-sub { font-size: 0.95rem; color: var(--text-muted); margin-top: 6px; }
+    .card-answer {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 18px;
+      margin-top: 12px;
+      text-align: center;
+      animation: fadeIn 0.2s ease;
+    }
+    .answer-main { font-size: 1.45rem; font-weight: 700; color: var(--primary); }
+    .answer-sub { font-size: 0.95rem; color: var(--text); margin-top: 6px; }
+    .answer-note { font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; font-style: italic; }
+
+    /* Conjugation Table */
+    .conj-table {
+      width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.85rem; text-align: left;
+      background: rgba(15, 23, 42, 0.5); border-radius: 10px; overflow: hidden;
+    }
+    .conj-table td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .conj-table td:first-child { color: var(--text-muted); width: 32%; }
+    .conj-table td:last-child { font-weight: 600; color: #e2e8f0; }
+
+    /* 4-Level Rating Grid */
+    .rating-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+    .rate-btn {
+      border: none; border-radius: 14px; padding: 13px 10px; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .rate-btn span { font-size: 0.72rem; font-weight: 500; opacity: 0.85; }
+    .rate-1 { background: #10b981; color: #064e3b; }
+    .rate-2 { background: #38bdf8; color: #0c4a6e; }
+    .rate-3 { background: #f59e0b; color: #451a03; }
+    .rate-4 { background: #ef4444; color: #ffffff; }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid #1e293b;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 1.25rem; }
+
+    /* Forms & Lists */
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--surface-2);
+      border-radius: 12px; padding: 12px; font-size: 0.92rem; font-family: inherit;
+    }
+    textarea { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    .vocab-row {
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .del-btn { background: rgba(239,68,68,0.15); color: #f87171; border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+    .action-inline { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .empty-state { text-align: center; padding: 16px 8px; color: var(--text-muted); font-size: 0.88rem; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <span id="header-flag">🇮🇹</span>
+    <span>Vokabeltrainer Omar Nina</span>
+  </h1>
+  <span id="header-lang-badge" class="badge adv">🇮🇹 Italienisch</span>
+</header>
+
+<div class="container">
+
+  <!-- VIEW 1: DASHBOARD / DECKS -->
+  <section id="view-home" class="view active">
+
+    <!-- SPRACHE AUSWÄHLEN -->
+    <div class="panel">
+      <h2>Sprache wählen</h2>
+      <div class="lang-grid" id="lang-select">
+        <button class="lang-btn active" data-lang="it" onclick="setLanguage('it')">🇮🇹 Italienisch</button>
+        <button class="lang-btn" data-lang="es" onclick="setLanguage('es')">🇪🇸 Spanisch</button>
+        <button class="lang-btn" data-lang="fr" onclick="setLanguage('fr')">🇫🇷 Französisch</button>
+        <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">🇬🇧 Englisch</button>
+        <button class="lang-btn" data-lang="pt" onclick="setLanguage('pt')">🇵🇹 Portugiesisch</button>
+        <button class="lang-btn" data-lang="nl" onclick="setLanguage('nl')">🇳🇱 Niederländisch</button>
+        <button class="lang-btn" data-lang="tr" onclick="setLanguage('tr')">🇹🇷 Türkisch</button>
+        <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">🇸🇦 Arabisch</button>
+      </div>
+    </div>
+
+    <!-- TAGESLIMITS (NEUE VOKABELN & KARTEN GESAMT) -->
+    <div class="panel">
+      <h2>
+        <span>🎯 Tagespensum</span>
+        <span id="challenge-text" style="color:var(--primary); font-size:0.88rem;">0 / 100 Karten</span>
+      </h2>
+      <div class="challenge-bar-wrap">
+        <div class="challenge-bar-fill" id="challenge-bar"></div>
+      </div>
+      <div class="goal-row">
+        <span id="challenge-status">Heute: 0/20 neue Vokabeln (0/40 neue Karten)</span>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header">
+          <span>Neue Vokabeln / Tag</span>
+          <span class="slider-val" id="new-words-val">20 Vokabeln (= 40 Karten)</span>
+        </div>
+        <input type="range" id="new-words-slider" min="0" max="60" step="1" value="20" oninput="updateNewWordsLimit(this.value)" />
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header">
+          <span>Max. Karten / Tag (Obergrenze)</span>
+          <span class="slider-val" id="max-cards-val">100 Karten</span>
+        </div>
+        <input type="range" id="max-cards-slider" min="10" max="300" step="5" value="100" oninput="updateMaxCardsLimit(this.value)" />
+      </div>
+
+      <div id="extend-challenge-box" class="extend-box" style="display:none;">
+        <div class="slider-header" style="margin-bottom:4px;">
+          <span style="color:#a7f3d0; font-weight:700;">Tageslimit erreicht – extra Karten lernen:</span>
+          <span class="slider-val" id="extra-slider-val">+20 Karten</span>
+        </div>
+        <input type="range" id="extra-cards-slider" min="5" max="100" step="5" value="20" oninput="syncExtraCardsFromSlider(this.value)" />
+        <div class="chip-grid" style="margin-top:8px; margin-bottom:10px;" id="extra-preset-chips">
+          <button class="chip-btn" onclick="setExtraCount(10, this)">+10</button>
+          <button class="chip-btn active" onclick="setExtraCount(20, this)">+20</button>
+          <button class="chip-btn" onclick="setExtraCount(50, this)">+50</button>
+          <button class="chip-btn" onclick="setExtraCount(100, this)">+100</button>
+        </div>
+        <button class="btn btn-primary" id="start-extra-btn" onclick="startExtraChallenge()">▶ Zusatz-Session starten</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">Vokabeln insgesamt</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num danger" id="stat-weak">0</div>
+        <div class="stat-label">Unsicher / Geraten</div>
+      </div>
+    </div>
+
+    <div id="neglected-alert" class="panel" style="display:none; border-color: rgba(245,158,11,0.4);">
+      <h2 style="color:#fbbf24;">⏰ Vernachlässigte Themen</h2>
+      <div id="neglected-list" style="font-size:0.88rem; color:var(--text);"></div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>Themen wählen</span>
+        <button onclick="toggleAllTopics()" style="background:none;border:none;color:var(--accent);font-size:0.82rem;font-weight:600;cursor:pointer;">Alle / Keine</button>
+      </h2>
+      <div id="topic-list" class="topic-list"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Lernstufe & Grammatik</h2>
+
+      <div class="sub-label">Lernstufe (Schiene):</div>
+      <div class="seg-group two-col" id="stage-select">
+        <button class="seg-btn active" data-val="basis" onclick="setOpt('stage','basis',this)">🌱 Basis-Modus</button>
+        <button class="seg-btn" data-val="adv" onclick="setOpt('stage','adv',this)">🚀 Fortgeschritten</button>
+      </div>
+      <div class="hint-box" id="stage-hint"></div>
+
+      <div id="adv-settings-wrap">
+        <div class="sub-label">Inhalt:</div>
+        <div class="seg-group" id="mode-select">
+          <button class="seg-btn active" data-val="all" onclick="setOpt('mode','all',this)">Alles</button>
+          <button class="seg-btn" data-val="vocab" onclick="setOpt('mode','vocab',this)">Vokabeln</button>
+          <button class="seg-btn" data-val="forms" onclick="setOpt('mode','forms',this)">Formen & Verben</button>
+        </div>
+
+        <div class="grammar-box">
+          <div class="sub-label" style="margin-top:0;">
+            <span>Nomen (Singular / Plural):</span>
+          </div>
+          <div class="seg-group" id="noun-form-select" style="margin-bottom:0;">
+            <button class="seg-btn active" data-val="both" onclick="setOpt('nounForm','both',this)">Beides</button>
+            <button class="seg-btn" data-val="sg" onclick="setOpt('nounForm','sg',this)">Nur Singular</button>
+            <button class="seg-btn" data-val="pl" onclick="setOpt('nounForm','pl',this)">Nur Plural</button>
+          </div>
+        </div>
+
+        <div class="grammar-box">
+          <div class="sub-label" style="margin-top:0;">
+            <span>Verben – Darstellungsart:</span>
+          </div>
+          <div class="seg-group" id="verb-mode-select">
+            <button class="seg-btn active" data-val="both" onclick="setOpt('verbMode','both',this)">Infinitiv & Formen</button>
+            <button class="seg-btn" data-val="infinitive" onclick="setOpt('verbMode','infinitive',this)">Nur Infinitive</button>
+            <button class="seg-btn" data-val="tenses" onclick="setOpt('verbMode','tenses',this)">Gezielte Zeiten</button>
+          </div>
+
+          <div class="sub-label">
+            <span>Zeitformen (Mehrfachauswahl):</span>
+            <span>
+              <button class="mini-link" onclick="setAllArrayOpt('tenses', ['presente','passato','imperfetto','futuro','condizionale'])">Alle</button> ·
+              <button class="mini-link" onclick="setAllArrayOpt('tenses', ['passato','imperfetto'])">Vergangenheit</button>
+            </span>
+          </div>
+          <div class="chip-grid" id="tense-chips">
+            <button class="chip-btn" data-val="presente" onclick="toggleArrayOpt('tenses','presente',this)">Presente</button>
+            <button class="chip-btn" data-val="passato" onclick="toggleArrayOpt('tenses','passato',this)">Passato pross.</button>
+            <button class="chip-btn" data-val="imperfetto" onclick="toggleArrayOpt('tenses','imperfetto',this)">Imperfetto</button>
+            <button class="chip-btn" data-val="futuro" onclick="toggleArrayOpt('tenses','futuro',this)">Futuro</button>
+            <button class="chip-btn" data-val="condizionale" onclick="toggleArrayOpt('tenses','condizionale',this)">Condizionale</button>
+          </div>
+
+          <div class="sub-label">
+            <span>Personen (Mehrfachauswahl):</span>
+            <span>
+              <button class="mini-link" onclick="setAllArrayOpt('persons', [0,1,2,3,4,5])">Alle 6</button> ·
+              <button class="mini-link" onclick="setAllArrayOpt('persons', [0,1,2])">Nur Sg.</button> ·
+              <button class="mini-link" onclick="setAllArrayOpt('persons', [3,4,5])">Nur Pl.</button>
+            </span>
+          </div>
+          <div class="chip-grid" id="person-chips" style="margin-bottom:0;">
+            <button class="chip-btn" data-val="0" onclick="toggleArrayOpt('persons',0,this)">1. io</button>
+            <button class="chip-btn" data-val="1" onclick="toggleArrayOpt('persons',1,this)">2. tu</button>
+            <button class="chip-btn" data-val="2" onclick="toggleArrayOpt('persons',2,this)">3. lui/lei</button>
+            <button class="chip-btn" data-val="3" onclick="toggleArrayOpt('persons',3,this)">4. noi</button>
+            <button class="chip-btn" data-val="4" onclick="toggleArrayOpt('persons',4,this)">5. voi</button>
+            <button class="chip-btn" data-val="5" onclick="toggleArrayOpt('persons',5,this)">6. loro</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-label">Richtung:</div>
+      <div class="seg-group" id="dir-select">
+        <button class="seg-btn active" data-val="mix" onclick="setOpt('dir','mix',this)">Gemischt</button>
+        <button class="seg-btn" data-val="de-target" onclick="setOpt('dir','de-target',this)">DE → Zielsprache</button>
+        <button class="seg-btn" data-val="target-de" onclick="setOpt('dir','target-de',this)">Zielsprache → DE</button>
+      </div>
+
+      <button class="btn btn-primary" onclick="startSession('daily')">▶ Tagespensum starten (Wiederholen + Neu)</button>
+      <button class="btn btn-warn" onclick="startSession('weak')">🎯 Nur „Unsicher / Geraten“ üben</button>
+      <button class="btn btn-secondary" onclick="startSession('cram')">🔄 Frei üben (zählt nicht ins Tagespensum)</button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: STUDY SESSION -->
+  <section id="view-study" class="view">
+    <div id="study-container">
+      <div class="flashcard">
+        <div class="card-top">
+          <div class="audio-controls">
+            <button class="tts-btn" id="tts-btn" onclick="speakCurrentDisplay()">🔊 Vorlesen</button>
+            <button class="speed-btn" id="speed-btn" onclick="toggleSpeechSpeed()">1.0×</button>
+          </div>
+          <span id="card-progress">1 / 10</span>
+        </div>
+
+        <div class="card-prompt">
+          <div class="prompt-tag" id="card-type-label">Vokabel</div>
+          <div class="prompt-main" id="card-front">...</div>
+          <div class="prompt-sub" id="card-front-sub"></div>
+          <div class="tts-status" id="tts-status"></div>
+        </div>
+
+        <div id="card-reveal-area">
+          <button class="btn btn-primary" onclick="revealAnswer()">Antwort zeigen</button>
+        </div>
+
+        <div id="card-back" class="card-answer" style="display:none;">
+          <div class="answer-main" id="card-back-main"></div>
+          <div class="answer-sub" id="card-back-sub"></div>
+          <div id="card-conj-container"></div>
+          <div class="answer-note" id="card-note"></div>
+
+          <div class="rating-grid">
+            <button class="rate-btn rate-1" onclick="rateCard(1)">
+              1. Wusste ich
+              <span id="hint-1">Sicher</span>
+            </button>
+            <button class="rate-btn rate-2" onclick="rateCard(2)">
+              2. Eher sicher
+              <span id="hint-2">Gut</span>
+            </button>
+            <button class="rate-btn rate-3" onclick="rateCard(3)">
+              3. Unsicher
+              <span id="hint-3">Bald wieder</span>
+            </button>
+            <button class="rate-btn rate-4" onclick="rateCard(4)">
+              4. Geraten / Falsch
+              <span id="hint-4">Sofort wieder</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-nav-row">
+        <button class="btn btn-secondary" id="prev-card-btn" onclick="prevCard()">← Vorherige</button>
+        <button class="btn btn-secondary" id="skip-card-btn" onclick="skipCard()">Überspringen →</button>
+      </div>
+      <button class="btn btn-secondary" onclick="switchView('home')">Zurück zur Übersicht</button>
+    </div>
+
+    <div id="study-done" class="panel" style="display:none; text-align:center; padding:32px 16px;">
+      <div style="font-size:2.5rem; margin-bottom:10px;">🎉</div>
+      <h2 style="justify-content:center; font-size:1.3rem;">Session geschafft!</h2>
+      <p style="color:var(--text-muted); font-size:0.92rem;">Alle anstehenden Karten wurden bearbeitet. Überschüssige Karten bleiben fällig für die nächsten Tage.</p>
+      <button class="btn btn-primary" onclick="switchView('home')">Zurück zu den Themen</button>
+    </div>
+  </section>
+
+  <!-- VIEW 3: BATCH IMPORT -->
+  <section id="view-import" class="view">
+    <div class="panel">
+      <h2>JSON-Import (Neue Themenpakete)</h2>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
+        Füge hier das von einer KI generierte JSON-Array ein oder lade eine <code>.json</code>-Datei hoch. Duplikate innerhalb desselben Themas werden aktualisiert.
+      </p>
+      <input type="file" id="json-file-input" accept=".json,application/json" style="margin-bottom:10px;" onchange="handleFileUpload(event)" />
+      <textarea id="import-textarea" placeholder='[{"type":"noun","topic":"Mein Thema","de_sg":"das Buch","de_pl":"die Bücher","it_sg":"il libro","it_pl":"i libri"}]'></textarea>
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="importJSON()">📥 Karten importieren</button>
+      <div id="import-status" style="margin-top:10px; font-size:0.85rem;"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Backup & Datensicherung</h2>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
+        Exportiere deinen kompletten Lernstand inklusive aller eigenen Karten als JSON-Datei.
+      </p>
+      <button class="btn btn-secondary" onclick="exportBackup()">📤 Komplettes Backup herunterladen</button>
+      <button class="btn btn-secondary" style="color:#f87171;" onclick="clearAllCards()">🗑️ Alle Karten & Themen leeren</button>
+    </div>
+  </section>
+
+  <!-- VIEW 4: LIBRARY / BROWSER & TOPIC MANAGER -->
+  <section id="view-library" class="view">
+    <div class="panel">
+      <h2>Themen verwalten & fusionieren</h2>
+      <div class="sub-label" style="margin-top:0;">Thema auswählen:</div>
+      <select id="lib-topic-filter" onchange="onTopicFilterChange()" style="margin-bottom:10px;"></select>
+
+      <div id="topic-tools-box" style="display:none;" class="grammar-box">
+        <div class="sub-label" style="margin-top:0;">Thema umbenennen:</div>
+        <div class="action-inline" style="margin-bottom:10px;">
+          <input type="text" id="rename-topic-input" placeholder="Neuer Themenname..." />
+          <button class="btn btn-secondary btn-small" onclick="renameCurrentTopic()">Umbenennen</button>
+        </div>
+
+        <div class="sub-label">Dieses Thema in anderes Thema fusionieren:</div>
+        <div class="action-inline">
+          <select id="merge-target-select"></select>
+          <button class="btn btn-primary btn-small" onclick="mergeCurrentTopic()">Fusionieren</button>
+        </div>
+
+        <button class="btn btn-danger" onclick="deleteCurrentTopic()">🗑️ Dieses Thema komplett löschen</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Kartenbestand durchsuchen</h2>
+      <input type="text" id="search-input" placeholder="Deutsch, Zielsprache oder Thema suchen..." oninput="renderLibrary()" style="margin-bottom:10px;" />
+      <div id="library-count" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;"></div>
+      <div id="library-list"></div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchView('home')">
+    <span class="nav-icon">📚</span>Lernen
+  </button>
+  <button class="nav-btn" id="nav-study" onclick="switchView('study')">
+    <span class="nav-icon">🃏</span>Karte
+  </button>
+  <button class="nav-btn" id="nav-import" onclick="switchView('import')">
+    <span class="nav-icon">📥</span>Import
+  </button>
+  <button class="nav-btn" id="nav-library" onclick="switchView('library')">
+    <span class="nav-icon">🔍</span>Karten
+  </button>
+</nav>
+
+<script>
+const STORAGE_KEY = 'vokabeltrainer_omar_nina_v5';
+const DAY_MS = 86400000;
+const MASTERY_THRESHOLD = 3;
+
+const LANGUAGES = {
+  it: { flag: '🇮🇹', name: 'Italienisch', locales: ['it-IT', 'it'] },
+  es: { flag: '🇪🇸', name: 'Spanisch', locales: ['es-ES', 'es-MX', 'es'] },
+  fr: { flag: '🇫🇷', name: 'Französisch', locales: ['fr-FR', 'fr-CA', 'fr'] },
+  en: { flag: '🇬🇧', name: 'Englisch', locales: ['en-GB', 'en-US', 'en'] },
+  pt: { flag: '🇵🇹', name: 'Portugiesisch', locales: ['pt-PT', 'pt-BR', 'pt'] },
+  nl: { flag: '🇳🇱', name: 'Niederländisch', locales: ['nl-NL', 'nl-BE', 'nl'] },
+  tr: { flag: '🇹🇷', name: 'Türkisch', locales: ['tr-TR', 'tr'] },
+  ar: { flag: '🇸🇦', name: 'Arabisch', locales: ['ar-SA', 'ar-EG', 'ar'] }
+};
+
+const TENSES = [
+  { key: 'presente', label: 'Presente / Präsens' },
+  { key: 'passato', label: 'Passato / Vergangenheit' },
+  { key: 'imperfetto', label: 'Imperfetto' },
+  { key: 'futuro', label: 'Futuro / Zukunft' },
+  { key: 'condizionale', label: 'Condizionale' }
+];
+const PERSONS = ['io', 'tu', 'lui/lei', 'noi', 'voi', 'loro'];
+
+function emptySrs() {
+  return {
+    reps: 0,
+    goodReps: 0,
+    interval: 0,
+    ease: 2.5,
+    due: Date.now(),
+    lastReviewed: null,
+    lastGoodDay: null,
+    lastRating: null
+  };
+}
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function defaultOptions() {
+  return {
+    stage: 'basis',
+    mode: 'all',
+    dir: 'mix',
+    nounForm: 'both',
+    verbMode: 'both',
+    tenses: ['presente', 'passato', 'imperfetto', 'futuro', 'condizionale'],
+    persons: [0, 1, 2, 3, 4, 5],
+    speechRate: 1.0
+  };
+}
+
+let state = {
+  language: 'it',
+  cards: [],
+  selectedTopics: [],
+  newWordsPerDay: 20,
+  maxCardsPerDay: 100,
+  extraCardsChoice: 20,
+  todayKey: getTodayKey(),
+  doneCardsToday: 0,
+  newCardsToday: 0,
+  options: defaultOptions()
+};
+
+let session = {
+  queue: [],
+  index: 0,
+  currentEntry: null,
+  answerRevealed: false,
+  countsTowardDailyLimit: true,
+  failedInSession: {}
+};
+
+function stopSpeech() {
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  const btn = document.getElementById('tts-btn');
+  if (btn) btn.classList.remove('speaking');
+}
+
+function toggleSpeechSpeed() {
+  const cur = state.options.speechRate || 1.0;
+  state.options.speechRate = cur >= 0.95 ? 0.75 : 1.0;
+  saveState();
+  syncOptionsUI();
+}
+
+function isGermanVoice(voice) {
+  const l = String(voice && voice.lang || '').toLowerCase();
+  const n = String(voice && voice.name || '').toLowerCase();
+  return l.startsWith('de') || n.includes('german') || n.includes('deutsch');
+}
+
+function pickTargetVoice(langCode) {
+  if (!('speechSynthesis' in window)) return null;
+  const allVoices = window.speechSynthesis.getVoices() || [];
+  const voices = allVoices.filter(v => !isGermanVoice(v));
+  const cfg = LANGUAGES[langCode] || LANGUAGES.it;
+
+  for (const loc of cfg.locales) {
+    const exact = voices.find(v => String(v.lang || '').toLowerCase() === loc.toLowerCase());
+    if (exact) return exact;
+  }
+  for (const loc of cfg.locales) {
+    const prefix = loc.split('-')[0].toLowerCase();
+    const partial = voices.find(v => String(v.lang || '').toLowerCase().startsWith(prefix));
+    if (partial) return partial;
+  }
+  return null;
+}
+
+function getActiveSpeakableText() {
+  const entry = session.currentEntry;
+  if (!entry || !entry.prompt) return '';
+  const p = entry.prompt;
+  if (!session.answerRevealed) {
+    return p.frontIsTarget ? (p.targetText || '') : '';
+  }
+  return p.targetText || '';
+}
+
+function updateTtsButtonState() {
+  const btn = document.getElementById('tts-btn');
+  if (!btn) return;
+  const speakable = getActiveSpeakableText();
+  btn.disabled = !speakable.trim();
+}
+
+function speakCurrentDisplay() {
+  const statusEl = document.getElementById('tts-status');
+  const btn = document.getElementById('tts-btn');
+  statusEl.textContent = '';
+
+  const textToSpeak = getActiveSpeakableText();
+  if (!textToSpeak.trim()) {
+    statusEl.textContent = 'Aktuell wird nur Deutsch angezeigt – Vorlesen erst bei Zielsprache aktiv.';
+    return;
+  }
+
+  if (!('speechSynthesis' in window)) {
+    statusEl.textContent = 'Sprachausgabe wird von diesem Browser nicht unterstützt.';
+    return;
+  }
+
+  const langCode = state.language || 'it';
+  const cfg = LANGUAGES[langCode] || LANGUAGES.it;
+  const voice = pickTargetVoice(langCode);
+
+  if (!voice) {
+    statusEl.textContent = `Keine ${cfg.name}-Stimme auf diesem Gerät gefunden (deutsche Stimme wird blockiert).`;
+    return;
+  }
+
+  stopSpeech();
+  const utter = new SpeechSynthesisUtterance(textToSpeak);
+  utter.lang = voice.lang || cfg.locales[0];
+  utter.voice = voice;
+  utter.rate = state.options.speechRate || 1.0;
+
+  utter.onstart = () => {
+    btn.classList.add('speaking');
+    statusEl.textContent = '';
+  };
+  utter.onend = () => {
+    btn.classList.remove('speaking');
+  };
+  utter.onerror = () => {
+    btn.classList.remove('speaking');
+    statusEl.textContent = `Vorlesen für ${cfg.name} fehlgeschlagen.`;
+  };
+
+  window.speechSynthesis.speak(utter);
+}
+
+if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+  window.speechSynthesis.onvoiceschanged = () => {
+    pickTargetVoice(state.language);
+  };
+}
+
+function getTargetText(item, fieldKey) {
+  const lang = state.language || 'it';
+  if (fieldKey === 'sg') {
+    return item[`${lang}_sg`] || item.it_sg || item.target_sg || '';
+  }
+  if (fieldKey === 'pl') {
+    return item[`${lang}_pl`] || item.it_pl || item.target_pl || '';
+  }
+  return item[lang] || item.it || item.target || '';
+}
+
+function ensureDirectionSrs(card) {
+  if (!card.dirSrs) {
+    const base = card.srs ? { ...emptySrs(), ...card.srs } : emptySrs();
+    card.dirSrs = {
+      'de-target': { ...base },
+      'target-de': { ...emptySrs() }
+    };
+  } else {
+    card.dirSrs['de-target'] = { ...emptySrs(), ...(card.dirSrs['de-target'] || {}) };
+    card.dirSrs['target-de'] = { ...emptySrs(), ...(card.dirSrs['target-de'] || {}) };
+  }
+  return card.dirSrs;
+}
+
+function getDirSrs(card, dir) {
+  const d = ensureDirectionSrs(card);
+  return d[dir === 'target-de' ? 'target-de' : 'de-target'];
+}
+
+function getCardSummarySrs(card) {
+  const d = ensureDirectionSrs(card);
+  const a = d['de-target'];
+  const b = d['target-de'];
+  const goodReps = Math.min(a.goodReps || 0, b.goodReps || 0);
+  const interval = Math.min(a.interval || 0, b.interval || 0);
+  const lastReviewed = Math.max(a.lastReviewed || 0, b.lastReviewed || 0) || null;
+  const lastRating = (a.lastRating === 4 || b.lastRating === 4)
+    ? 4
+    : (a.lastRating === 3 || b.lastRating === 3)
+      ? 3
+      : (a.lastRating || b.lastRating || null);
+  return { goodReps, interval, lastReviewed, lastRating };
+}
+
+function isCardAdvancedReady(card) {
+  const s = getCardSummarySrs(card);
+  return (s.goodReps || 0) >= MASTERY_THRESHOLD && (s.interval || 0) >= 3;
+}
+
+function getWordSignature(item) {
+  const targetPart = item.type === 'noun' ? getTargetText(item, 'sg') : getTargetText(item, 'base');
+  const dePart = item.type === 'noun' ? (item.de_sg || '') : (item.de || '');
+  return `${item.type || 'phrase'}|${targetPart.toLowerCase().trim()}|${dePart.toLowerCase().trim()}`;
+}
+
+function makeId(item) {
+  return `${(item.topic || '').toLowerCase().trim()}::${getWordSignature(item)}`;
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      const loadedDir = parsed.options && parsed.options.dir
+        ? (parsed.options.dir === 'de-it' ? 'de-target' : parsed.options.dir === 'it-de' ? 'target-de' : parsed.options.dir)
+        : 'mix';
+      state = {
+        ...state,
+        ...parsed,
+        language: LANGUAGES[parsed.language] ? parsed.language : 'it',
+        cards: Array.isArray(parsed.cards) ? parsed.cards : [],
+        selectedTopics: Array.isArray(parsed.selectedTopics) ? parsed.selectedTopics : [],
+        newWordsPerDay: typeof parsed.newWordsPerDay === 'number' ? parsed.newWordsPerDay : 20,
+        maxCardsPerDay: typeof parsed.maxCardsPerDay === 'number' ? parsed.maxCardsPerDay : (parsed.dailyGoal || 100),
+        extraCardsChoice: typeof parsed.extraCardsChoice === 'number' ? parsed.extraCardsChoice : 20,
+        doneCardsToday: typeof parsed.doneCardsToday === 'number' ? parsed.doneCardsToday : (parsed.doneToday || 0),
+        newCardsToday: typeof parsed.newCardsToday === 'number' ? parsed.newCardsToday : 0,
+        options: {
+          ...defaultOptions(),
+          ...(parsed.options || {}),
+          dir: loadedDir
+        }
+      };
+      state.cards.forEach(ensureDirectionSrs);
+      if (state.todayKey !== getTodayKey()) {
+        state.todayKey = getTodayKey();
+        state.doneCardsToday = 0;
+        state.newCardsToday = 0;
+        saveState();
+      }
+      syncOptionsUI();
+      return;
+    } catch (e) { console.error(e); }
+  }
+  state.cards = [];
+  state.selectedTopics = [];
+  saveState();
+  syncOptionsUI();
+}
+
+function createCardRecord(item) {
+  const now = Date.now();
+  return {
+    ...item,
+    id: makeId(item),
+    dirSrs: {
+      'de-target': { ...emptySrs(), due: now },
+      'target-de': { ...emptySrs(), due: now }
+    }
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function setLanguage(langCode) {
+  if (!LANGUAGES[langCode]) return;
+  stopSpeech();
+  state.language = langCode;
+  saveState();
+  syncOptionsUI();
+  renderDashboard();
+}
+
+function syncExtraUi() {
+  const val = state.extraCardsChoice || 20;
+  const slider = document.getElementById('extra-cards-slider');
+  const label = document.getElementById('extra-slider-val');
+  const btn = document.getElementById('start-extra-btn');
+  if (slider) slider.value = Math.min(100, Math.max(5, val));
+  if (label) label.textContent = `+${val} Karten`;
+  if (btn) btn.textContent = `▶ +${val} Karten jetzt starten`;
+  document.querySelectorAll('#extra-preset-chips .chip-btn').forEach(b => {
+    b.classList.toggle('active', Number(b.textContent.replace('+', '')) === val);
+  });
+}
+
+function syncExtraCardsFromSlider(val) {
+  state.extraCardsChoice = Math.max(5, Math.min(100, parseInt(val, 10) || 20));
+  saveState();
+  syncExtraUi();
+}
+
+function setExtraCount(num, btn) {
+  state.extraCardsChoice = Math.max(1, Math.min(200, parseInt(num, 10) || 20));
+  saveState();
+  syncExtraUi();
+}
+
+function syncOptionsUI() {
+  const langObj = LANGUAGES[state.language] || LANGUAGES.it;
+  document.getElementById('header-flag').textContent = langObj.flag;
+  document.getElementById('header-lang-badge').textContent = `${langObj.flag} ${langObj.name}`;
+
+  document.querySelectorAll('#lang-select .lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === state.language);
+  });
+
+  const rate = state.options.speechRate || 1.0;
+  document.getElementById('speed-btn').textContent = rate < 0.95 ? '0.75×' : '1.0×';
+
+  const nw = state.newWordsPerDay ?? 20;
+  const mc = state.maxCardsPerDay ?? 100;
+  document.getElementById('new-words-slider').value = nw;
+  document.getElementById('max-cards-slider').value = mc;
+  document.getElementById('new-words-val').textContent = `${nw} Vokabeln (= ${nw * 2} Karten)`;
+  document.getElementById('max-cards-val').textContent = `${mc} Karten`;
+  syncExtraUi();
+
+  const setSegActive = (groupId, val) => {
+    document.querySelectorAll(`#${groupId} .seg-btn`).forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.val === val);
+    });
+  };
+  setSegActive('stage-select', state.options.stage);
+  setSegActive('mode-select', state.options.mode);
+  setSegActive('noun-form-select', state.options.nounForm);
+  setSegActive('verb-mode-select', state.options.verbMode);
+  setSegActive('dir-select', state.options.dir);
+
+  document.querySelectorAll('#tense-chips .chip-btn').forEach(btn => {
+    btn.classList.toggle('active', state.options.tenses.includes(btn.dataset.val));
+  });
+  document.querySelectorAll('#person-chips .chip-btn').forEach(btn => {
+    btn.classList.toggle('active', state.options.persons.includes(Number(btn.dataset.val)));
+  });
+
+  const isAdv = state.options.stage === 'adv';
+  document.getElementById('adv-settings-wrap').style.display = isAdv ? 'block' : 'none';
+  const advCount = new Set(state.cards.filter(isCardAdvancedReady).map(getWordSignature)).size;
+  document.getElementById('stage-hint').innerHTML = isAdv
+    ? `<strong>Fortgeschritten:</strong> Trainiert Wörter, die du im Basis-Modus bereits ${MASTERY_THRESHOLD}× an verschiedenen Tagen in beiden Richtungen gemeistert hast (aktuell <strong>${advCount}</strong> Wörter freigeschaltet).`
+    : `<strong>Basis-Modus:</strong> Erst nur Infinitive & Nomen im Singular einprägen. Nach ${MASTERY_THRESHOLD} sicheren Wiederholungen über verschiedene Tage wandern Wörter in den Fortgeschrittenen-Modus.`;
+}
+
+function updateNewWordsLimit(val) {
+  const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+  state.newWordsPerDay = num;
+  saveState();
+  renderDashboard();
+}
+
+function updateMaxCardsLimit(val) {
+  const num = Math.max(10, Math.min(500, parseInt(val, 10) || 100));
+  state.maxCardsPerDay = num;
+  saveState();
+  renderDashboard();
+}
+
+function conjugateVerb(card, tenseKey) {
+  const irr = card.irregular || {};
+  if (irr[tenseKey] && Array.isArray(irr[tenseKey]) && irr[tenseKey].length === 6) {
+    return irr[tenseKey];
+  }
+
+  const inf = getTargetText(card, 'base').trim().toLowerCase();
+  const stem = inf.slice(0, -3);
+  const ending = inf.slice(-3);
+  const grp = card.group || ending;
+
+  if (tenseKey === 'passato') {
+    const aux = card.aux || 'avere';
+    const auxForms = aux === 'essere'
+      ? ['sono', 'sei', 'è', 'siamo', 'siete', 'sono']
+      : ['ho', 'hai', 'ha', 'abbiamo', 'avete', 'hanno'];
+    let part = irr.participio;
+    if (!part) {
+      if (ending === 'are') part = stem + 'ato';
+      else if (ending === 'ere') part = stem + 'uto';
+      else part = stem + 'ito';
+    }
+    if (aux === 'essere') {
+      const plPart = part.slice(0, -1) + 'i';
+      return [
+        `${auxForms[0]} ${part}(a)`,
+        `${auxForms[1]} ${part}(a)`,
+        `${auxForms[2]} ${part}/a`,
+        `${auxForms[3]} ${plPart}(e)`,
+        `${auxForms[4]} ${plPart}(e)`,
+        `${auxForms[5]} ${plPart}(e)`
+      ];
+    }
+    return auxForms.map(a => `${a} ${part}`);
+  }
+
+  if (tenseKey === 'presente') {
+    if (grp === 'ire-isc') {
+      return [stem + 'isco', stem + 'isci', stem + 'isce', stem + 'iamo', stem + 'ite', stem + 'iscono'];
+    }
+    if (ending === 'are') {
+      const iStem = (stem.endsWith('c') || stem.endsWith('g')) ? stem + 'h' : stem;
+      return [stem + 'o', iStem + 'i', stem + 'a', iStem + 'iamo', stem + 'ate', stem + 'ano'];
+    }
+    if (ending === 'ere') {
+      return [stem + 'o', stem + 'i', stem + 'e', stem + 'iamo', stem + 'ete', stem + 'ono'];
+    }
+    return [stem + 'o', stem + 'i', stem + 'e', stem + 'iamo', stem + 'ite', stem + 'ono'];
+  }
+
+  if (tenseKey === 'imperfetto') {
+    const v = ending === 'are' ? 'a' : ending === 'ere' ? 'e' : 'i';
+    return [stem + v + 'vo', stem + v + 'vi', stem + v + 'va', stem + v + 'vamo', stem + v + 'vate', stem + v + 'vano'];
+  }
+
+  if (tenseKey === 'futuro') {
+    let fStem = ending === 'are' ? stem + 'er' : stem + ending.slice(0, 2);
+    if (ending === 'are' && (stem.endsWith('c') || stem.endsWith('g'))) fStem = stem + 'her';
+    return [fStem + 'ò', fStem + 'ai', fStem + 'à', fStem + 'emo', fStem + 'ete', fStem + 'anno'];
+  }
+
+  if (tenseKey === 'condizionale') {
+    let fStem = ending === 'are' ? stem + 'er' : stem + ending.slice(0, 2);
+    if (ending === 'are' && (stem.endsWith('c') || stem.endsWith('g'))) fStem = stem + 'her';
+    return [fStem + 'ei', fStem + 'esti', fStem + 'ebbe', fStem + 'emmo', fStem + 'este', fStem + 'ebbero'];
+  }
+
+  return ['—', '—', '—', '—', '—', '—'];
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function renderDashboard() {
+  if (state.todayKey !== getTodayKey()) {
+    state.todayKey = getTodayKey();
+    state.doneCardsToday = 0;
+    state.newCardsToday = 0;
+    saveState();
+  }
+
+  const now = Date.now();
+  const uniqueWordsCount = new Set(state.cards.map(getWordSignature)).size;
+  const weakCount = state.cards.filter(c => {
+    const d = ensureDirectionSrs(c);
+    return d['de-target'].lastRating === 3 || d['de-target'].lastRating === 4 || d['target-de'].lastRating === 3 || d['target-de'].lastRating === 4;
+  }).length;
+
+  const maxCards = state.maxCardsPerDay || 100;
+  const doneCards = state.doneCardsToday || 0;
+  const newWordsLimit = state.newWordsPerDay ?? 20;
+  const newCardsLimit = newWordsLimit * 2;
+  const newCardsDone = state.newCardsToday || 0;
+  const newWordsDone = Math.floor(newCardsDone / 2);
+
+  const pct = Math.min(100, Math.round((doneCards / maxCards) * 100));
+  const limitReached = doneCards >= maxCards;
+
+  document.getElementById('challenge-text').textContent = `${doneCards} / ${maxCards} Karten`;
+  document.getElementById('challenge-bar').style.width = `${pct}%`;
+  document.getElementById('challenge-status').textContent = limitReached
+    ? `✅ Tageslimit erreicht · Heute ${newWordsDone}/${newWordsLimit} neue Vokabeln (${newCardsDone}/${newCardsLimit} neue Karten)`
+    : `Heute: ${newWordsDone}/${newWordsLimit} neue Vokabeln (${newCardsDone}/${newCardsLimit} neue Karten) · Obergrenze: ${maxCards} Karten`;
+
+  document.getElementById('extend-challenge-box').style.display = limitReached ? 'block' : 'none';
+
+  document.getElementById('stat-total').textContent = uniqueWordsCount;
+  document.getElementById('stat-weak').textContent = weakCount;
+
+  syncOptionsUI();
+
+  const topics = [...new Set(state.cards.map(c => c.topic))];
+  const listEl = document.getElementById('topic-list');
+  listEl.innerHTML = '';
+
+  if (topics.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">Noch keine Themen vorhanden. Importiere unten im Reiter <strong>Import</strong> deine eigenen JSON-Pakete.</div>';
+    document.getElementById('neglected-alert').style.display = 'none';
+    return;
+  }
+
+  const neglectedTopics = [];
+
+  topics.forEach(topic => {
+    const tCards = state.cards.filter(c => c.topic === topic);
+    const tDue = tCards.filter(c => {
+      const d = ensureDirectionSrs(c);
+      return d['de-target'].due <= now || d['target-de'].due <= now;
+    }).length;
+    const tAdv = tCards.filter(isCardAdvancedReady).length;
+    const lastRev = Math.max(...tCards.map(c => getCardSummarySrs(c).lastReviewed || 0));
+    const daysAgo = lastRev === 0 ? null : Math.floor((now - lastRev) / DAY_MS);
+    const isNeglected = (daysAgo === null && tCards.length > 0) || (daysAgo !== null && daysAgo >= 4) || (tDue / tCards.length >= 0.6);
+
+    if (isNeglected) {
+      neglectedTopics.push({ topic, daysAgo, tDue });
+    }
+
+    const isSelected = state.selectedTopics.includes(topic);
+    const div = document.createElement('div');
+    div.className = `topic-item ${isSelected ? 'selected' : ''}`;
+    div.onclick = () => toggleTopic(topic);
+
+    const lastText = daysAgo === null ? 'Noch nie gelernt' : daysAgo === 0 ? 'Heute geübt' : `Vor ${daysAgo} Tag(en)`;
+    div.innerHTML = `
+      <div class="topic-info">
+        <span class="topic-title">${isSelected ? '✅' : '⬜'} ${topic}</span>
+        <span class="topic-meta">${tCards.length} Vokabeln · ${tAdv} fortgeschritten · ${lastText}</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        ${tAdv > 0 ? `<span class="badge adv">${tAdv}🚀</span>` : ''}
+        ${isNeglected ? '<span class="badge neglected">Fällig</span>' : ''}
+        ${tDue > 0 ? `<span class="badge due">${tDue}</span>` : ''}
+      </div>
+    `;
+    listEl.appendChild(div);
+  });
+
+  const alertBox = document.getElementById('neglected-alert');
+  if (neglectedTopics.length > 0) {
+    alertBox.style.display = 'block';
+    document.getElementById('neglected-list').innerHTML = neglectedTopics
+      .slice(0, 3)
+      .map(n => `• <strong>${n.topic}</strong> (${n.daysAgo === null ? 'noch unberührt' : `vor ${n.daysAgo} Tagen`}, ${n.tDue} fällig)`)
+      .join('<br>');
+  } else {
+    alertBox.style.display = 'none';
+  }
+}
+
+function toggleTopic(topic) {
+  if (state.selectedTopics.includes(topic)) {
+    state.selectedTopics = state.selectedTopics.filter(t => t !== topic);
+  } else {
+    state.selectedTopics.push(topic);
+  }
+  saveState();
+  renderDashboard();
+}
+
+function toggleAllTopics() {
+  const all = [...new Set(state.cards.map(c => c.topic))];
+  state.selectedTopics = state.selectedTopics.length === all.length ? [] : all;
+  saveState();
+  renderDashboard();
+}
+
+function setOpt(key, val, btn) {
+  state.options[key] = val;
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  saveState();
+  if (key === 'stage') syncOptionsUI();
+}
+
+function toggleArrayOpt(key, val, btn) {
+  const arr = state.options[key];
+  const idx = arr.indexOf(val);
+  if (idx >= 0) {
+    if (arr.length === 1) return;
+    arr.splice(idx, 1);
+    btn.classList.remove('active');
+  } else {
+    arr.push(val);
+    btn.classList.add('active');
+  }
+  saveState();
+}
+
+function setAllArrayOpt(key, list) {
+  state.options[key] = [...list];
+  saveState();
+  syncOptionsUI();
+}
+
+function startExtraChallenge() {
+  const extraNum = Math.max(1, Math.min(200, parseInt(state.extraCardsChoice, 10) || 20));
+  state.maxCardsPerDay = (state.maxCardsPerDay || 100) + extraNum;
+  saveState();
+  renderDashboard();
+  startSession('extra', extraNum);
+}
+
+function getAllowedDirections() {
+  const dirPref = state.options.dir;
+  if (dirPref === 'de-target') return ['de-target'];
+  if (dirPref === 'target-de') return ['target-de'];
+  return ['de-target', 'target-de'];
+}
+
+function startSession(filterMode, customQuota = null) {
+  if (state.cards.length === 0) {
+    alert('Noch keine Karten vorhanden. Importiere zuerst Karten unter „Import“.');
+    return;
+  }
+  if (state.selectedTopics.length === 0) {
+    alert('Bitte wähle mindestens ein Thema aus.');
+    return;
+  }
+  const now = Date.now();
+  let poolCards = state.cards.filter(c => state.selectedTopics.includes(c.topic));
+
+  if (state.options.stage === 'adv') {
+    poolCards = poolCards.filter(isCardAdvancedReady);
+    if (poolCards.length === 0) {
+      alert(`Für den Fortgeschrittenen-Modus sind in den gewählten Themen noch keine Wörter bereit. Lerne sie zuerst im Basis-Modus (${MASTERY_THRESHOLD}× sicher/gut an verschiedenen Tagen).`);
+      return;
+    }
+    if (state.options.mode === 'vocab') {
+      poolCards = poolCards.filter(c => c.type === 'noun' || c.type === 'phrase');
+    } else if (state.options.mode === 'forms') {
+      poolCards = poolCards.filter(c => c.type === 'noun' || c.type === 'verb');
+    }
+  }
+
+  const dirs = getAllowedDirections();
+  let items = [];
+
+  if (filterMode === 'daily') {
+    const remainingTotalCap = Math.max(0, (state.maxCardsPerDay || 100) - (state.doneCardsToday || 0));
+    if (remainingTotalCap <= 0) {
+      alert('Dein Tageslimit für heute ist erreicht. Nutze den Zusatz-Regler / Button, um weitere Karten zu starten.');
+      return;
+    }
+
+    const dueReviews = [];
+    const brandNewWords = [];
+    const dueUnseenDirs = [];
+
+    shuffleArray(poolCards).forEach(card => {
+      const d = ensureDirectionSrs(card);
+      const hasAnyProgress = (d['de-target'].reps || 0) > 0 || (d['target-de'].reps || 0) > 0;
+
+      if (!hasAnyProgress) {
+        brandNewWords.push(card);
+      } else {
+        dirs.forEach(dir => {
+          const s = d[dir];
+          if ((s.reps || 0) > 0 && s.due <= now) {
+            dueReviews.push({ card, dir, isNewCard: false, due: s.due });
+          } else if ((s.reps || 0) === 0 && s.due <= now) {
+            dueUnseenDirs.push({ card, dir, isNewCard: true });
+          }
+        });
+      }
+    });
+
+    dueReviews.sort((a, b) => a.due - b.due);
+
+    const newWordsLimit = state.newWordsPerDay ?? 20;
+    const newCardsLimit = newWordsLimit * 2;
+    const remainingNewCardsAllowance = Math.max(0, Math.min(remainingTotalCap, newCardsLimit - (state.newCardsToday || 0)));
+
+    const scheduledNewCards = [];
+    let addedNew = 0;
+
+    for (const card of brandNewWords) {
+      if (addedNew >= remainingNewCardsAllowance) break;
+      for (const dir of ['de-target', 'target-de']) {
+        if (addedNew >= remainingNewCardsAllowance) break;
+        scheduledNewCards.push({ card, dir, isNewCard: true });
+        addedNew++;
+      }
+    }
+
+    for (const item of dueUnseenDirs) {
+      if (addedNew >= remainingNewCardsAllowance) break;
+      scheduledNewCards.push(item);
+      addedNew++;
+    }
+
+    const combinedDue = [...scheduledNewCards, ...dueReviews].slice(0, remainingTotalCap);
+    items = shuffleArray(combinedDue);
+  } else if (filterMode === 'extra') {
+    const quota = Math.max(1, customQuota || 20);
+    const extraCandidates = [];
+
+    // Zuerst unbegonnene neue Vokabeln (beide Richtungen)
+    shuffleArray(poolCards).forEach(card => {
+      const d = ensureDirectionSrs(card);
+      const hasAnyProgress = (d['de-target'].reps || 0) > 0 || (d['target-de'].reps || 0) > 0;
+      if (!hasAnyProgress) {
+        extraCandidates.push({ card, dir: 'de-target', isNewCard: true, prio: 1 });
+        extraCandidates.push({ card, dir: 'target-de', isNewCard: true, prio: 1 });
+      }
+    });
+
+    // Danach weitere Karten/Richtungen aus dem Pool
+    shuffleArray(poolCards).forEach(card => {
+      dirs.forEach(dir => {
+        const s = getDirSrs(card, dir);
+        extraCandidates.push({ card, dir, isNewCard: (s.reps || 0) === 0, prio: 2 });
+      });
+    });
+
+    extraCandidates.sort((a, b) => a.prio - b.prio);
+    items = shuffleArray(extraCandidates.slice(0, quota));
+  } else if (filterMode === 'weak') {
+    dirs.forEach(dir => {
+      poolCards.forEach(card => {
+        const s = getDirSrs(card, dir);
+        if (s.lastRating === 3 || s.lastRating === 4) {
+          items.push({ card, dir, isNewCard: false });
+        }
+      });
+    });
+    items = shuffleArray(items);
+  } else {
+    dirs.forEach(dir => {
+      poolCards.forEach(card => {
+        items.push({ card, dir, isNewCard: false });
+      });
+    });
+    items = shuffleArray(items);
+  }
+
+  if (items.length === 0) {
+    alert('Heute stehen keine neuen oder fälligen Karten an – alles erledigt!');
+    return;
+  }
+
+  session.queue = items.map(it => ({
+    card: it.card,
+    dir: it.dir,
+    isNewCard: !!it.isNewCard,
+    prompt: buildCardContent(it.card, it.dir)
+  }));
+  session.index = 0;
+  session.countsTowardDailyLimit = (filterMode === 'daily' || filterMode === 'extra');
+  session.failedInSession = {};
+  switchView('study');
+  renderCard();
+}
+
+function buildCardContent(card, dir) {
+  const stage = state.options.stage || 'basis';
+  const langLabel = (LANGUAGES[state.language] || LANGUAGES.it).name;
+  const s = getDirSrs(card, dir);
+  const progressInfo = `Richtung ${dir === 'de-target' ? 'DE → ' + langLabel : langLabel + ' → DE'} · Basis: ${Math.min(MASTERY_THRESHOLD, s.goodReps || 0)}/${MASTERY_THRESHOLD}`;
+
+  const targetSg = getTargetText(card, 'sg');
+  const targetPl = getTargetText(card, 'pl');
+  const targetBase = getTargetText(card, 'base');
+
+  if (stage === 'basis') {
+    if (card.type === 'noun') {
+      return dir === 'de-target'
+        ? { dir, frontIsTarget: false, targetText: targetSg, tag: `Basis · Nomen (${langLabel})`, front: card.de_sg, frontSub: progressInfo, backMain: targetSg, backSub: card.de_sg, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetSg, tag: `Basis · Nomen (${langLabel})`, front: targetSg, frontSub: progressInfo, backMain: card.de_sg, backSub: targetSg, conjHtml: '', note: card.note || '' };
+    }
+    if (card.type === 'verb') {
+      return dir === 'de-target'
+        ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Basis · Verb (${langLabel})`, front: card.de, frontSub: progressInfo, backMain: targetBase, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetBase, tag: `Basis · Verb (${langLabel})`, front: targetBase, frontSub: progressInfo, backMain: card.de, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: '', note: card.note || '' };
+    }
+    return dir === 'de-target'
+      ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Basis · Vokabel (${langLabel})`, front: card.de, frontSub: progressInfo, backMain: targetBase, backSub: '', conjHtml: '', note: card.note || '' }
+      : { dir, frontIsTarget: true, targetText: targetBase, tag: `Basis · Vokabel (${langLabel})`, front: targetBase, frontSub: progressInfo, backMain: card.de, backSub: '', conjHtml: '', note: card.note || '' };
+  }
+
+  const mode = state.options.mode;
+
+  if (card.type === 'noun') {
+    const nf = state.options.nounForm || 'both';
+    if (nf === 'sg') {
+      return dir === 'de-target'
+        ? { dir, frontIsTarget: false, targetText: targetSg, tag: 'Fortgeschritten · Singular', front: card.de_sg, frontSub: 'Nenne den Singular', backMain: targetSg, backSub: card.de_sg, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetSg, tag: 'Fortgeschritten · Singular', front: targetSg, frontSub: 'Übersetze den Singular', backMain: card.de_sg, backSub: targetSg, conjHtml: '', note: card.note || '' };
+    }
+    if (nf === 'pl') {
+      return dir === 'de-target'
+        ? { dir, frontIsTarget: false, targetText: targetPl || targetSg, tag: 'Fortgeschritten · Plural', front: card.de_pl, frontSub: 'Nenne den Plural', backMain: targetPl, backSub: card.de_pl, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetPl || targetSg, tag: 'Fortgeschritten · Plural', front: targetPl, frontSub: 'Übersetze den Plural', backMain: card.de_pl, backSub: card.de_pl, conjHtml: '', note: card.note || '' };
+    }
+
+    const askForms = mode === 'forms' || (mode === 'all' && Math.random() < 0.7);
+    if (askForms) {
+      const bothTarget = `${targetSg} / ${targetPl}`;
+      return dir === 'de-target'
+        ? { dir, frontIsTarget: false, targetText: bothTarget, tag: 'Fortgeschritten · Sg. & Pl.', front: `${card.de_sg} / ${card.de_pl}`, frontSub: 'Nenne Singular & Plural', backMain: bothTarget, backSub: `${card.de_sg} / ${card.de_pl}`, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: bothTarget, tag: 'Fortgeschritten · Sg. & Pl.', front: bothTarget, frontSub: 'Übersetze Singular & Plural', backMain: `${card.de_sg} / ${card.de_pl}`, backSub: bothTarget, conjHtml: '', note: card.note || '' };
+    }
+    return dir === 'de-target'
+      ? { dir, frontIsTarget: false, targetText: targetSg, tag: 'Fortgeschritten · Nomen', front: card.de_sg, frontSub: '', backMain: targetSg, backSub: targetPl ? `Plural: ${targetPl}` : '', conjHtml: '', note: card.note || '' }
+      : { dir, frontIsTarget: true, targetText: targetSg, tag: 'Fortgeschritten · Nomen', front: targetSg, frontSub: '', backMain: card.de_sg, backSub: targetPl ? `Plural: ${targetPl} (${card.de_pl})` : '', conjHtml: '', note: card.note || '' };
+  }
+
+  if (card.type === 'verb') {
+    const vMode = state.options.verbMode || 'both';
+    const allowedTenses = TENSES.filter(t => (state.options.tenses || []).includes(t.key));
+    const activeTenses = allowedTenses.length > 0 ? allowedTenses : [TENSES[0]];
+    const allowedPersons = (state.options.persons && state.options.persons.length > 0) ? state.options.persons : [0,1,2,3,4,5];
+
+    const tenseObj = activeTenses[Math.floor(Math.random() * activeTenses.length)];
+    const pIdx = allowedPersons[Math.floor(Math.random() * allowedPersons.length)];
+    const forms = conjugateVerb(card, tenseObj.key);
+
+    let tableHtml = `<div style="font-size:0.78rem; color:var(--accent); margin-top:12px; font-weight:700;">${tenseObj.label} (${targetBase})</div><table class="conj-table">`;
+    for (let i = 0; i < 6; i++) {
+      const highlight = (vMode === 'tenses' && i === pIdx) ? 'style="background:rgba(16,185,129,0.2);"' : '';
+      tableHtml += `<tr ${highlight}><td>${PERSONS[i]}</td><td>${forms[i]}</td></tr>`;
+    }
+    tableHtml += '</table>';
+
+    const askConjugation = vMode === 'tenses' || (vMode === 'both' && (mode === 'forms' || Math.random() < 0.75));
+
+    if (askConjugation) {
+      return {
+        dir,
+        frontIsTarget: false,
+        targetText: forms[pIdx],
+        tag: `Konjugation · ${tenseObj.label}`,
+        front: `${card.de} (${targetBase})`,
+        frontSub: `Zeit: ${tenseObj.label} · Person: ${PERSONS[pIdx]}`,
+        backMain: `${PERSONS[pIdx]} ${forms[pIdx]}`,
+        backSub: `${targetBase} = ${card.de}`,
+        conjHtml: tableHtml,
+        note: card.note || ''
+      };
+    }
+
+    const presForms = conjugateVerb(card, 'presente');
+    let presTable = `<div style="font-size:0.78rem; color:var(--accent); margin-top:12px; font-weight:700;">Präsens / Presente</div><table class="conj-table">`;
+    for (let i = 0; i < 6; i++) presTable += `<tr><td>${PERSONS[i]}</td><td>${presForms[i]}</td></tr>`;
+    presTable += '</table>';
+
+    return dir === 'de-target'
+      ? { dir, frontIsTarget: false, targetText: targetBase, tag: 'Verb · Infinitiv', front: card.de, frontSub: 'Nenne den Infinitiv', backMain: targetBase, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: vMode === 'infinitive' ? '' : presTable, note: card.note || '' }
+      : { dir, frontIsTarget: true, targetText: targetBase, tag: 'Verb · Infinitiv', front: targetBase, frontSub: '', backMain: card.de, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: vMode === 'infinitive' ? '' : presTable, note: card.note || '' };
+  }
+
+  return dir === 'de-target'
+    ? { dir, frontIsTarget: false, targetText: targetBase, tag: 'Fortgeschritten · Vokabel', front: card.de, frontSub: '', backMain: targetBase, backSub: '', conjHtml: '', note: card.note || '' }
+    : { dir, frontIsTarget: true, targetText: targetBase, tag: 'Fortgeschritten · Vokabel', front: targetBase, frontSub: '', backMain: card.de, backSub: '', conjHtml: '', note: card.note || '' };
+}
+
+function renderCard() {
+  stopSpeech();
+  session.answerRevealed = false;
+  document.getElementById('tts-status').textContent = '';
+
+  if (session.index >= session.queue.length) {
+    session.currentEntry = null;
+    document.getElementById('study-container').style.display = 'none';
+    document.getElementById('study-done').style.display = 'block';
+    renderDashboard();
+    return;
+  }
+  document.getElementById('study-container').style.display = 'block';
+  document.getElementById('study-done').style.display = 'none';
+
+  const entry = session.queue[session.index];
+  const p = entry.prompt;
+  session.currentEntry = entry;
+
+  document.getElementById('card-progress').textContent = `${session.index + 1} / ${session.queue.length}`;
+  document.getElementById('card-type-label').textContent = p.tag;
+  document.getElementById('card-front').textContent = p.front;
+  document.getElementById('card-front-sub').textContent = p.frontSub;
+
+  document.getElementById('card-reveal-area').style.display = 'block';
+  document.getElementById('card-back').style.display = 'none';
+
+  document.getElementById('prev-card-btn').disabled = session.index <= 0;
+  document.getElementById('skip-card-btn').disabled = false;
+
+  updateTtsButtonState();
+
+  const s = getDirSrs(entry.card, entry.dir);
+  const key = `${entry.card.id}__${entry.dir}`;
+  const wasFailedToday = !!session.failedInSession[key];
+  [1, 2, 3, 4].forEach(r => {
+    const sim = calcNextSRS(s, r, wasFailedToday);
+    const label = sim.interval < 1 ? 'In dieser Runde' : sim.interval === 1 ? '1 Tag (morgen)' : `${Math.round(sim.interval)} Tage`;
+    document.getElementById(`hint-${r}`).textContent = label;
+  });
+}
+
+function prevCard() {
+  if (session.index > 0) {
+    session.index--;
+    renderCard();
+  }
+}
+
+function skipCard() {
+  if (session.index < session.queue.length - 1) {
+    session.index++;
+    renderCard();
+  } else {
+    session.index = session.queue.length;
+    renderCard();
+  }
+}
+
+function revealAnswer() {
+  const p = session.currentEntry ? session.currentEntry.prompt : null;
+  if (!p) return;
+  session.answerRevealed = true;
+  document.getElementById('card-reveal-area').style.display = 'none';
+  document.getElementById('card-back').style.display = 'block';
+  document.getElementById('card-back-main').textContent = p.backMain;
+  document.getElementById('card-back-sub').textContent = p.backSub;
+  document.getElementById('card-conj-container').innerHTML = p.conjHtml;
+  document.getElementById('card-note').textContent = p.note ? `💡 ${p.note}` : '';
+  updateTtsButtonState();
+}
+
+function calcNextSRS(srs, rating, hadFailedInSession = false) {
+  let { reps, goodReps, interval, ease, lastGoodDay } = srs;
+  reps = reps || 0;
+  goodReps = goodReps || 0;
+  interval = interval || 0;
+  ease = ease || 2.5;
+  const todayStr = getTodayKey();
+
+  if (rating === 4) {
+    return {
+      reps: 0,
+      goodReps: Math.max(0, goodReps - 1),
+      interval: 0,
+      ease: Math.max(1.3, ease - 0.2),
+      due: Date.now(),
+      lastGoodDay
+    };
+  }
+
+  if (hadFailedInSession) {
+    const stepInt = rating === 3 ? 0.5 : 1;
+    const isNewGoodDay = lastGoodDay !== todayStr;
+    return {
+      reps: rating === 3 ? reps : Math.max(1, reps),
+      goodReps: isNewGoodDay && rating !== 3 ? goodReps + 1 : goodReps,
+      interval: stepInt,
+      ease: rating === 3 ? Math.max(1.3, ease - 0.1) : ease,
+      due: Date.now() + stepInt * DAY_MS,
+      lastGoodDay: (isNewGoodDay && rating !== 3) ? todayStr : lastGoodDay
+    };
+  }
+
+  if (rating === 3) {
+    const nextInt = reps === 0 ? 0.5 : Math.max(1, Math.round(interval * 0.5));
+    return { reps: reps + 1, goodReps, interval: nextInt, ease: Math.max(1.3, ease - 0.1), due: Date.now() + nextInt * DAY_MS, lastGoodDay };
+  }
+
+  const isNewGoodDay = lastGoodDay !== todayStr;
+  const nextGoodReps = isNewGoodDay ? goodReps + 1 : goodReps;
+  const nextLastGoodDay = isNewGoodDay ? todayStr : lastGoodDay;
+
+  if (rating === 2) {
+    const steps = [1, 3, 7, 14];
+    const nextInt = reps < steps.length ? steps[reps] : Math.round(interval * 1.6);
+    return { reps: reps + 1, goodReps: nextGoodReps, interval: nextInt, ease, due: Date.now() + nextInt * DAY_MS, lastGoodDay: nextLastGoodDay };
+  }
+
+  const steps = [1, 3, 9, 15];
+  const nextInt = reps < steps.length ? steps[reps] : Math.round(interval * 1.75);
+  return { reps: reps + 1, goodReps: nextGoodReps, interval: nextInt, ease: ease + 0.1, due: Date.now() + nextInt * DAY_MS, lastGoodDay: nextLastGoodDay };
+}
+
+function rateCard(rating) {
+  const entry = session.queue[session.index];
+  const card = entry.card;
+  const dir = entry.dir;
+  const s = getDirSrs(card, dir);
+  const key = `${card.id}__${dir}`;
+
+  const wasUnseenToday = s.lastReviewed === null || new Date(s.lastReviewed).toDateString() !== new Date().toDateString();
+  const hadFailedInSession = !!session.failedInSession[key];
+
+  if (rating === 4) {
+    session.failedInSession[key] = true;
+  }
+
+  const next = calcNextSRS(s, rating, hadFailedInSession);
+  card.dirSrs[dir] = {
+    ...next,
+    lastReviewed: Date.now(),
+    lastRating: rating
+  };
+
+  if (session.countsTowardDailyLimit && wasUnseenToday && rating !== 4) {
+    state.todayKey = getTodayKey();
+    state.doneCardsToday = (state.doneCardsToday || 0) + 1;
+    if (entry.isNewCard) {
+      state.newCardsToday = (state.newCardsToday || 0) + 1;
+    }
+  }
+
+  if (rating === 4) {
+    session.queue.push({
+      card,
+      dir,
+      isNewCard: entry.isNewCard,
+      prompt: entry.prompt
+    });
+  }
+
+  saveState();
+  session.index++;
+  renderCard();
+}
+
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { document.getElementById('import-textarea').value = ev.target.result; };
+  reader.readAsText(file);
+}
+
+function importJSON() {
+  const raw = document.getElementById('import-textarea').value.trim();
+  const statusEl = document.getElementById('import-status');
+  if (!raw) return;
+
+  try {
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '');
+    const parsed = JSON.parse(cleaned);
+    const items = Array.isArray(parsed) ? parsed : (parsed.cards || []);
+    if (!Array.isArray(items) || items.length === 0) throw new Error('Keine gültige Kartenliste gefunden.');
+
+    let added = 0, updated = 0;
+    const newTopics = new Set(state.selectedTopics);
+
+    items.forEach(item => {
+      if (!item.topic || !item.type) return;
+      const id = makeId(item);
+      const existingIdx = state.cards.findIndex(c => c.id === id);
+      if (existingIdx >= 0) {
+        const oldDirSrs = ensureDirectionSrs(state.cards[existingIdx]);
+        state.cards[existingIdx] = { ...item, id, dirSrs: item.dirSrs || oldDirSrs };
+        updated++;
+      } else {
+        const rec = item.dirSrs ? { ...item, id } : createCardRecord(item);
+        ensureDirectionSrs(rec);
+        state.cards.push(rec);
+        added++;
+      }
+      newTopics.add(item.topic);
+    });
+
+    state.selectedTopics = [...newTopics];
+    saveState();
+    renderDashboard();
+    statusEl.innerHTML = `<span style="color:var(--primary);">✅ Import erfolgreich: ${added} neu, ${updated} aktualisiert.</span>`;
+    document.getElementById('import-textarea').value = '';
+  } catch (err) {
+    statusEl.innerHTML = `<span style="color:var(--danger);">❌ Fehler beim Lesen des JSON: ${err.message}</span>`;
+  }
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `vokabeltrainer-omar-nina-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAllCards() {
+  if (!confirm('Bist du dir wirklich sicher, dass du ALLE Karten und Themen unwiderruflich löschen möchtest?')) return;
+  state.cards = [];
+  state.selectedTopics = [];
+  state.doneCardsToday = 0;
+  state.newCardsToday = 0;
+  saveState();
+  renderDashboard();
+  populateTopicControls();
+  renderLibrary();
+}
+
+function populateTopicControls() {
+  const topics = [...new Set(state.cards.map(c => c.topic))];
+  const filterSel = document.getElementById('lib-topic-filter');
+  const prevFilter = filterSel.value;
+
+  filterSel.innerHTML = `<option value="__ALL__">Alle Themen (${new Set(state.cards.map(getWordSignature)).size} Vokabeln)</option>` +
+    topics.map(t => {
+      const count = state.cards.filter(c => c.topic === t).length;
+      return `<option value="${t.replace(/"/g, '&quot;')}">${t} (${count})</option>`;
+    }).join('');
+
+  if (prevFilter === '__ALL__' || topics.includes(prevFilter)) {
+    filterSel.value = prevFilter;
+  } else {
+    filterSel.value = '__ALL__';
+  }
+  onTopicFilterChange(false);
+}
+
+function onTopicFilterChange(shouldRenderList = true) {
+  const selectedTopic = document.getElementById('lib-topic-filter').value;
+  const toolsBox = document.getElementById('topic-tools-box');
+  const allTopics = [...new Set(state.cards.map(c => c.topic))];
+
+  if (selectedTopic === '__ALL__') {
+    toolsBox.style.display = 'none';
+  } else {
+    toolsBox.style.display = 'block';
+    document.getElementById('rename-topic-input').value = selectedTopic;
+
+    const otherTopics = allTopics.filter(t => t !== selectedTopic);
+    const mergeSel = document.getElementById('merge-target-select');
+    mergeSel.innerHTML = otherTopics.length > 0
+      ? otherTopics.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join('')
+      : `<option value="">Kein anderes Thema vorhanden</option>`;
+  }
+
+  if (shouldRenderList) renderLibrary();
+}
+
+function renameCurrentTopic() {
+  const oldTopic = document.getElementById('lib-topic-filter').value;
+  const newTopic = document.getElementById('rename-topic-input').value.trim();
+  if (!oldTopic || oldTopic === '__ALL__' || !newTopic || oldTopic === newTopic) return;
+
+  state.cards.forEach(c => {
+    if (c.topic === oldTopic) {
+      c.topic = newTopic;
+      c.id = makeId(c);
+    }
+  });
+
+  state.selectedTopics = [...new Set(state.selectedTopics.map(t => t === oldTopic ? newTopic : t))];
+  saveState();
+  populateTopicControls();
+  document.getElementById('lib-topic-filter').value = newTopic;
+  onTopicFilterChange(true);
+  renderDashboard();
+}
+
+function mergeCurrentTopic() {
+  const sourceTopic = document.getElementById('lib-topic-filter').value;
+  const targetTopic = document.getElementById('merge-target-select').value;
+  if (!sourceTopic || sourceTopic === '__ALL__' || !targetTopic || sourceTopic === targetTopic) return;
+
+  if (!confirm(`Alle Karten aus „${sourceTopic}“ in „${targetTopic}“ fusionieren?`)) return;
+
+  const targetCardsBySig = new Map();
+  state.cards.filter(c => c.topic === targetTopic).forEach(c => {
+    targetCardsBySig.set(getWordSignature(c), c);
+  });
+
+  const remaining = [];
+  state.cards.forEach(c => {
+    if (c.topic !== sourceTopic) {
+      remaining.push(c);
+      return;
+    }
+    const sig = getWordSignature(c);
+    const existingTarget = targetCardsBySig.get(sig);
+    if (existingTarget) {
+      const srcDir = ensureDirectionSrs(c);
+      const tgtDir = ensureDirectionSrs(existingTarget);
+      ['de-target', 'target-de'].forEach(dKey => {
+        if ((srcDir[dKey].goodReps || 0) > (tgtDir[dKey].goodReps || 0) || (srcDir[dKey].interval || 0) > (tgtDir[dKey].interval || 0)) {
+          tgtDir[dKey] = { ...srcDir[dKey] };
+        }
+      });
+    } else {
+      c.topic = targetTopic;
+      c.id = makeId(c);
+      targetCardsBySig.set(sig, c);
+      remaining.push(c);
+    }
+  });
+
+  state.cards = remaining;
+  state.selectedTopics = [...new Set(state.selectedTopics.map(t => t === sourceTopic ? targetTopic : t))];
+  saveState();
+  populateTopicControls();
+  document.getElementById('lib-topic-filter').value = targetTopic;
+  onTopicFilterChange(true);
+  renderDashboard();
+}
+
+function deleteCurrentTopic() {
+  const topic = document.getElementById('lib-topic-filter').value;
+  if (!topic || topic === '__ALL__') return;
+
+  const count = state.cards.filter(c => c.topic === topic).length;
+  const firstConfirm = confirm(`Bist du dir sicher, dass du das Thema „${topic}“ mit ${count} Karte(n) löschen möchtest?`);
+  if (!firstConfirm) return;
+
+  const secondConfirm = confirm(`Letzte Sicherheitsfrage: „${topic}“ und alle ${count} enthaltenen Karten werden endgültig gelöscht. Wirklich fortfahren?`);
+  if (!secondConfirm) return;
+
+  state.cards = state.cards.filter(c => c.topic !== topic);
+  state.selectedTopics = state.selectedTopics.filter(t => t !== topic);
+  saveState();
+  populateTopicControls();
+  renderLibrary();
+  renderDashboard();
+}
+
+function renderLibrary() {
+  const topicFilter = document.getElementById('lib-topic-filter').value || '__ALL__';
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+
+  let filtered = state.cards.filter(c => {
+    const matchesTopic = topicFilter === '__ALL__' || c.topic === topicFilter;
+    const text = `${c.topic} ${c.de || ''} ${c.de_sg || ''} ${getTargetText(c, 'base')} ${getTargetText(c, 'sg')}`.toLowerCase();
+    return matchesTopic && text.includes(q);
+  });
+
+  if (topicFilter === '__ALL__') {
+    const seen = new Set();
+    filtered = filtered.filter(c => {
+      const sig = getWordSignature(c);
+      if (seen.has(sig)) return false;
+      seen.add(sig);
+      return true;
+    });
+  }
+
+  document.getElementById('library-count').textContent = `${filtered.length} Einträge angezeigt`;
+  const list = document.getElementById('library-list');
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-state">Keine Karten vorhanden.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.slice(0, 80).map(c => {
+    const tSg = getTargetText(c, 'sg');
+    const tPl = getTargetText(c, 'pl');
+    const tBase = getTargetText(c, 'base');
+    const title = c.type === 'noun' ? (tPl ? `${tSg} / ${tPl}` : tSg) : tBase;
+    const sub = c.type === 'noun' ? (c.de_pl ? `${c.de_sg} / ${c.de_pl}` : c.de_sg) : c.de;
+    const sum = getCardSummarySrs(c);
+    const stageBadge = isCardAdvancedReady(c) ? '🚀 Fortg.' : `🌱 ${sum.goodReps || 0}/3`;
+    const otherTopics = state.cards.filter(other => other.id !== c.id && getWordSignature(other) === getWordSignature(c)).map(o => o.topic);
+    const extraTopicNote = otherTopics.length > 0 ? ` · auch in: ${[...new Set(otherTopics)].join(', ')}` : '';
+    return `
+      <div class="vocab-row">
+        <div>
+          <div style="font-weight:700;">${title}</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">${sub} · <em>${c.topic}</em>${extraTopicNote} (${stageBadge})</div>
+        </div>
+        <button class="del-btn" onclick="deleteCard('${c.id}')">🗑️</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteCard(id) {
+  if (!confirm('Diese Karte wirklich löschen?')) return;
+  state.cards = state.cards.filter(c => c.id !== id);
+  saveState();
+  populateTopicControls();
+  renderLibrary();
+  renderDashboard();
+}
+
+function switchView(name) {
+  stopSpeech();
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+  document.getElementById(`nav-${name}`).classList.add('active');
+
+  if (name === 'home') renderDashboard();
+  if (name === 'library') {
+    populateTopicControls();
+    renderLibrary();
+  }
+  if (name === 'study' && session.queue.length === 0) {
+    startSession('daily');
+  }
+}
+
+loadState();
+renderDashboard();
+</script>
+</body>
+</html>
