@@ -60,42 +60,78 @@
     .panel h2 { font-size: 1rem; margin: 0 0 12px 0; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
     .sub-label { font-size: 0.8rem; color: var(--text-muted); margin: 10px 0 6px 0; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Language Selector */
-    .lang-grid {
+    /* Today Learned Summary & Drawer */
+    .today-summary-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .today-summary-box:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.75);
+    }
+    .today-summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .today-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
-    .lang-btn {
+    .today-pill {
       background: var(--surface-2);
       color: var(--text);
-      border: 1.5px solid transparent;
-      border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 0.82rem;
+      padding: 3px 9px;
+      border-radius: 99px;
       font-weight: 600;
-      cursor: pointer;
     }
-    .lang-btn.active {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: var(--accent);
+    .today-list-panel {
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .today-item {
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .today-item:last-child { border-bottom: none; }
+    .today-item-word { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dir-flag-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
       color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 1px 7px;
+      border-radius: 8px;
     }
+    .today-item-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; }
+    .today-item-stats { text-align: right; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+    .tag-ok { color: #34d399; font-weight: 700; }
+    .tag-bad { color: #f87171; font-weight: 700; }
+    .tag-mid { color: #fbbf24; font-weight: 700; }
 
     /* Daily Limits & Sliders */
-    .challenge-bar-wrap {
-      background: var(--surface-2);
-      height: 10px;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .challenge-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary), var(--accent));
-      width: 0%;
-      transition: width 0.25s ease;
-    }
     .slider-block {
       margin-top: 14px;
       padding-top: 12px;
@@ -105,26 +141,39 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       font-size: 0.85rem;
       margin-bottom: 6px;
     }
     .slider-val {
       font-weight: 700;
       color: var(--accent);
+      text-align: right;
+    }
+    .limit-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .limit-num-input {
+      width: 120px !important;
+      padding: 7px 12px !important;
+      font-size: 0.88rem !important;
+      font-weight: 700;
+      color: var(--accent) !important;
+      text-align: left;
+    }
+    .limit-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      flex: 1;
+      text-align: right;
     }
     input[type="range"] {
       width: 100%;
       accent-color: var(--primary);
       cursor: pointer;
-    }
-    .goal-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
     }
     .extend-box {
       margin-top: 14px;
@@ -165,7 +214,7 @@
     .seg-group.two-col { grid-template-columns: repeat(2, 1fr); }
     .seg-btn {
       background: var(--surface-2); color: var(--text-muted); border: none;
-      padding: 10px 6px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      padding: 10px 6px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
     }
     .seg-btn.active { background: var(--accent); color: #0f172a; }
 
@@ -223,8 +272,20 @@
     .btn-primary { background: var(--primary); color: #064e3b; }
     .btn-secondary { background: var(--surface-2); color: var(--text); margin-top: 10px; }
     .btn-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); margin-top: 10px; }
+    .btn-accent { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid rgba(56,189,248,0.38); margin-top: 10px; }
     .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); margin-top: 10px; }
     .btn-small { width: auto; padding: 10px 14px; font-size: 0.88rem; border-radius: 11px; margin-top: 0; }
+    .btn-ghost-toggle {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
 
     .card-nav-row {
       display: grid;
@@ -291,7 +352,7 @@
       margin-bottom: 10px; font-weight: 700;
     }
     .prompt-main { font-size: 1.55rem; font-weight: 700; line-height: 1.3; }
-    .prompt-sub { font-size: 0.95rem; color: var(--text-muted); margin-top: 6px; }
+    .prompt-sub { font-size: 0.92rem; color: var(--text-muted); margin-top: 6px; }
     .card-answer {
       border-top: 1px solid rgba(255,255,255,0.1);
       padding-top: 18px;
@@ -303,12 +364,42 @@
     .answer-sub { font-size: 0.95rem; color: var(--text); margin-top: 6px; }
     .answer-note { font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; font-style: italic; }
 
+    /* Optional Verb Forms Drawer after Answer */
+    .verb-drawer {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255,255,255,0.08);
+      text-align: left;
+    }
+    .tense-mini-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .tense-mini-btn {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tense-mini-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
     /* Conjugation Table */
     .conj-table {
-      width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.85rem; text-align: left;
+      width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.84rem; text-align: left;
       background: rgba(15, 23, 42, 0.5); border-radius: 10px; overflow: hidden;
     }
-    .conj-table td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .conj-table td { padding: 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .conj-table td:first-child { color: var(--text-muted); width: 32%; }
     .conj-table td:last-child { font-weight: 600; color: #e2e8f0; }
 
@@ -361,10 +452,9 @@
 
 <header>
   <h1>
-    <span id="header-flag">🇮🇹</span>
     <span>Vokabeltrainer Omar Nina</span>
   </h1>
-  <span id="header-lang-badge" class="badge adv">🇮🇹 Italienisch</span>
+  <span class="badge adv">Italienisch</span>
 </header>
 
 <div class="container">
@@ -372,32 +462,27 @@
   <!-- VIEW 1: DASHBOARD / DECKS -->
   <section id="view-home" class="view active">
 
-    <!-- SPRACHE AUSWÄHLEN -->
-    <div class="panel">
-      <h2>Sprache wählen</h2>
-      <div class="lang-grid" id="lang-select">
-        <button class="lang-btn active" data-lang="it" onclick="setLanguage('it')">🇮🇹 Italienisch</button>
-        <button class="lang-btn" data-lang="es" onclick="setLanguage('es')">🇪🇸 Spanisch</button>
-        <button class="lang-btn" data-lang="fr" onclick="setLanguage('fr')">🇫🇷 Französisch</button>
-        <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">🇬🇧 Englisch</button>
-        <button class="lang-btn" data-lang="pt" onclick="setLanguage('pt')">🇵🇹 Portugiesisch</button>
-        <button class="lang-btn" data-lang="nl" onclick="setLanguage('nl')">🇳🇱 Niederländisch</button>
-        <button class="lang-btn" data-lang="tr" onclick="setLanguage('tr')">🇹🇷 Türkisch</button>
-        <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">🇸🇦 Arabisch</button>
-      </div>
-    </div>
-
-    <!-- TAGESLIMITS (NEUE VOKABELN & KARTEN GESAMT) -->
+    <!-- HEUTE GELERNTE KARTEN & TAGESREGLER -->
     <div class="panel">
       <h2>
-        <span>🎯 Tagespensum</span>
-        <span id="challenge-text" style="color:var(--primary); font-size:0.88rem;">0 / 100 Karten</span>
+        <span>📅 Heute gelernte Karten</span>
+        <span id="today-total-badge" style="color:var(--primary); font-size:0.88rem;">0 Karten</span>
       </h2>
-      <div class="challenge-bar-wrap">
-        <div class="challenge-bar-fill" id="challenge-bar"></div>
+
+      <div class="today-summary-box" onclick="toggleTodayHistory()">
+        <div class="today-summary-top">
+          <span id="today-headline">Heute noch keine Karten durchgegangen</span>
+          <span id="today-toggle-arrow" style="color:var(--accent); font-size:0.82rem;">Liste öffnen ▾</span>
+        </div>
+        <div class="today-pills">
+          <span class="today-pill" id="today-pill-new">0 neu</span>
+          <span class="today-pill" id="today-pill-rev">0 Wiederholungen</span>
+          <span class="today-pill" id="today-pill-words">0/20 neue Vokabeln</span>
+        </div>
       </div>
-      <div class="goal-row">
-        <span id="challenge-status">Heute: 0/20 neue Vokabeln (0/40 neue Karten)</span>
+
+      <div id="today-history-drawer" class="today-list-panel" style="display:none;">
+        <div id="today-history-list"></div>
       </div>
 
       <div class="slider-block">
@@ -406,6 +491,10 @@
           <span class="slider-val" id="new-words-val">20 Vokabeln (= 40 Karten)</span>
         </div>
         <input type="range" id="new-words-slider" min="0" max="60" step="1" value="20" oninput="updateNewWordsLimit(this.value)" />
+        <div class="limit-input-row">
+          <input type="number" id="new-words-input" class="limit-num-input" min="0" max="999999" step="1" value="20" oninput="updateNewWordsLimit(this.value)" />
+          <span class="limit-hint">Frei eintippbar (z. B. 20, 30 oder 10000)</span>
+        </div>
       </div>
 
       <div class="slider-block">
@@ -414,6 +503,10 @@
           <span class="slider-val" id="max-cards-val">100 Karten</span>
         </div>
         <input type="range" id="max-cards-slider" min="10" max="300" step="5" value="100" oninput="updateMaxCardsLimit(this.value)" />
+        <div class="limit-input-row">
+          <input type="number" id="max-cards-input" class="limit-num-input" min="1" max="999999" step="1" value="100" oninput="updateMaxCardsLimit(this.value)" />
+          <span class="limit-hint">Frei eintippbar</span>
+        </div>
       </div>
 
       <div id="extend-challenge-box" class="extend-box" style="display:none;">
@@ -428,7 +521,7 @@
           <button class="chip-btn" onclick="setExtraCount(50, this)">+50</button>
           <button class="chip-btn" onclick="setExtraCount(100, this)">+100</button>
         </div>
-        <button class="btn btn-primary" id="start-extra-btn" onclick="startExtraChallenge()">▶ Zusatz-Session starten</button>
+        <button class="btn btn-primary" id="start-extra-btn" onclick="startExtraChallenge()">▶ +20 Karten jetzt starten</button>
       </div>
     </div>
 
@@ -532,11 +625,12 @@
       <div class="sub-label">Richtung:</div>
       <div class="seg-group" id="dir-select">
         <button class="seg-btn active" data-val="mix" onclick="setOpt('dir','mix',this)">Gemischt</button>
-        <button class="seg-btn" data-val="de-target" onclick="setOpt('dir','de-target',this)">DE → Zielsprache</button>
-        <button class="seg-btn" data-val="target-de" onclick="setOpt('dir','target-de',this)">Zielsprache → DE</button>
+        <button class="seg-btn" data-val="de-target" onclick="setOpt('dir','de-target',this)">🇩🇪 DE → IT 🇮🇹</button>
+        <button class="seg-btn" data-val="target-de" onclick="setOpt('dir','target-de',this)">🇮🇹 IT → DE 🇩🇪</button>
       </div>
 
       <button class="btn btn-primary" onclick="startSession('daily')">▶ Tagespensum starten (Wiederholen + Neu)</button>
+      <button class="btn btn-accent" onclick="startSession('today_clicked')">🔁 Heute bereits durchgegangene wiederholen</button>
       <button class="btn btn-warn" onclick="startSession('weak')">🎯 Nur „Unsicher / Geraten“ üben</button>
       <button class="btn btn-secondary" onclick="startSession('cram')">🔄 Frei üben (zählt nicht ins Tagespensum)</button>
     </div>
@@ -569,6 +663,12 @@
           <div class="answer-main" id="card-back-main"></div>
           <div class="answer-sub" id="card-back-sub"></div>
           <div id="card-conj-container"></div>
+
+          <div id="basis-verb-extra-wrap" style="display:none;">
+            <button class="btn-ghost-toggle" id="basis-verb-toggle-btn" onclick="toggleBasisVerbDrawer()">📖 Formen & Zeiten anzeigen</button>
+            <div id="basis-verb-drawer" class="verb-drawer" style="display:none;"></div>
+          </div>
+
           <div class="answer-note" id="card-note"></div>
 
           <div class="rating-grid">
@@ -656,7 +756,7 @@
 
     <div class="panel">
       <h2>Kartenbestand durchsuchen</h2>
-      <input type="text" id="search-input" placeholder="Deutsch, Zielsprache oder Thema suchen..." oninput="renderLibrary()" style="margin-bottom:10px;" />
+      <input type="text" id="search-input" placeholder="Deutsch, Italienisch oder Thema suchen..." oninput="renderLibrary()" style="margin-bottom:10px;" />
       <div id="library-count" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;"></div>
       <div id="library-list"></div>
     </div>
@@ -680,19 +780,14 @@
 </nav>
 
 <script>
-const STORAGE_KEY = 'vokabeltrainer_omar_nina_v5';
+const STORAGE_KEY = 'vokabeltrainer_omar_nina_v9';
 const DAY_MS = 86400000;
 const MASTERY_THRESHOLD = 3;
 
-const LANGUAGES = {
-  it: { flag: '🇮🇹', name: 'Italienisch', locales: ['it-IT', 'it'] },
-  es: { flag: '🇪🇸', name: 'Spanisch', locales: ['es-ES', 'es-MX', 'es'] },
-  fr: { flag: '🇫🇷', name: 'Französisch', locales: ['fr-FR', 'fr-CA', 'fr'] },
-  en: { flag: '🇬🇧', name: 'Englisch', locales: ['en-GB', 'en-US', 'en'] },
-  pt: { flag: '🇵🇹', name: 'Portugiesisch', locales: ['pt-PT', 'pt-BR', 'pt'] },
-  nl: { flag: '🇳🇱', name: 'Niederländisch', locales: ['nl-NL', 'nl-BE', 'nl'] },
-  tr: { flag: '🇹🇷', name: 'Türkisch', locales: ['tr-TR', 'tr'] },
-  ar: { flag: '🇸🇦', name: 'Arabisch', locales: ['ar-SA', 'ar-EG', 'ar'] }
+const TARGET_LANG = {
+  code: 'it',
+  name: 'Italienisch',
+  locales: ['it-IT', 'it']
 };
 
 const TENSES = [
@@ -713,13 +808,22 @@ function emptySrs() {
     due: Date.now(),
     lastReviewed: null,
     lastGoodDay: null,
-    lastRating: null
+    lastRating: null,
+    totalRight: 0,
+    totalWrong: 0
   };
 }
 
 function getTodayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getStartOfNextDayMs(daysAhead = 1) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + Math.max(1, Math.round(daysAhead)));
+  return d.getTime();
 }
 
 function defaultOptions() {
@@ -745,6 +849,7 @@ let state = {
   todayKey: getTodayKey(),
   doneCardsToday: 0,
   newCardsToday: 0,
+  todayLog: [],
   options: defaultOptions()
 };
 
@@ -753,9 +858,13 @@ let session = {
   index: 0,
   currentEntry: null,
   answerRevealed: false,
+  basisVerbOpen: false,
+  basisVerbTense: 'presente',
   countsTowardDailyLimit: true,
   failedInSession: {}
 };
+
+let todayDrawerOpen = false;
 
 function stopSpeech() {
   if ('speechSynthesis' in window) {
@@ -778,17 +887,16 @@ function isGermanVoice(voice) {
   return l.startsWith('de') || n.includes('german') || n.includes('deutsch');
 }
 
-function pickTargetVoice(langCode) {
+function pickTargetVoice() {
   if (!('speechSynthesis' in window)) return null;
   const allVoices = window.speechSynthesis.getVoices() || [];
   const voices = allVoices.filter(v => !isGermanVoice(v));
-  const cfg = LANGUAGES[langCode] || LANGUAGES.it;
 
-  for (const loc of cfg.locales) {
+  for (const loc of TARGET_LANG.locales) {
     const exact = voices.find(v => String(v.lang || '').toLowerCase() === loc.toLowerCase());
     if (exact) return exact;
   }
-  for (const loc of cfg.locales) {
+  for (const loc of TARGET_LANG.locales) {
     const prefix = loc.split('-')[0].toLowerCase();
     const partial = voices.find(v => String(v.lang || '').toLowerCase().startsWith(prefix));
     if (partial) return partial;
@@ -820,7 +928,7 @@ function speakCurrentDisplay() {
 
   const textToSpeak = getActiveSpeakableText();
   if (!textToSpeak.trim()) {
-    statusEl.textContent = 'Aktuell wird nur Deutsch angezeigt – Vorlesen erst bei Zielsprache aktiv.';
+    statusEl.textContent = 'Aktuell wird nur Deutsch angezeigt – Vorlesen erst bei Italienisch aktiv.';
     return;
   }
 
@@ -829,18 +937,15 @@ function speakCurrentDisplay() {
     return;
   }
 
-  const langCode = state.language || 'it';
-  const cfg = LANGUAGES[langCode] || LANGUAGES.it;
-  const voice = pickTargetVoice(langCode);
-
+  const voice = pickTargetVoice();
   if (!voice) {
-    statusEl.textContent = `Keine ${cfg.name}-Stimme auf diesem Gerät gefunden (deutsche Stimme wird blockiert).`;
+    statusEl.textContent = 'Keine italienische Stimme auf diesem Gerät gefunden (deutsche Stimme wird blockiert).';
     return;
   }
 
   stopSpeech();
   const utter = new SpeechSynthesisUtterance(textToSpeak);
-  utter.lang = voice.lang || cfg.locales[0];
+  utter.lang = voice.lang || 'it-IT';
   utter.voice = voice;
   utter.rate = state.options.speechRate || 1.0;
 
@@ -853,7 +958,7 @@ function speakCurrentDisplay() {
   };
   utter.onerror = () => {
     btn.classList.remove('speaking');
-    statusEl.textContent = `Vorlesen für ${cfg.name} fehlgeschlagen.`;
+    statusEl.textContent = 'Vorlesen für Italienisch fehlgeschlagen.';
   };
 
   window.speechSynthesis.speak(utter);
@@ -861,19 +966,18 @@ function speakCurrentDisplay() {
 
 if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
   window.speechSynthesis.onvoiceschanged = () => {
-    pickTargetVoice(state.language);
+    pickTargetVoice();
   };
 }
 
 function getTargetText(item, fieldKey) {
-  const lang = state.language || 'it';
   if (fieldKey === 'sg') {
-    return item[`${lang}_sg`] || item.it_sg || item.target_sg || '';
+    return item.it_sg || item.target_sg || '';
   }
   if (fieldKey === 'pl') {
-    return item[`${lang}_pl`] || item.it_pl || item.target_pl || '';
+    return item.it_pl || item.target_pl || '';
   }
-  return item[lang] || item.it || item.target || '';
+  return item.it || item.target || '';
 }
 
 function ensureDirectionSrs(card) {
@@ -893,6 +997,13 @@ function ensureDirectionSrs(card) {
 function getDirSrs(card, dir) {
   const d = ensureDirectionSrs(card);
   return d[dir === 'target-de' ? 'target-de' : 'de-target'];
+}
+
+function getCardTotalRightWrong(card) {
+  const d = ensureDirectionSrs(card);
+  const right = (d['de-target'].totalRight || 0) + (d['target-de'].totalRight || 0);
+  const wrong = (d['de-target'].totalWrong || 0) + (d['target-de'].totalWrong || 0);
+  return { right, wrong };
 }
 
 function getCardSummarySrs(card) {
@@ -925,6 +1036,16 @@ function makeId(item) {
   return `${(item.topic || '').toLowerCase().trim()}::${getWordSignature(item)}`;
 }
 
+function resetDayIfNeeded() {
+  if (state.todayKey !== getTodayKey()) {
+    state.todayKey = getTodayKey();
+    state.doneCardsToday = 0;
+    state.newCardsToday = 0;
+    state.todayLog = [];
+    saveState();
+  }
+}
+
 function loadState() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw) {
@@ -936,7 +1057,7 @@ function loadState() {
       state = {
         ...state,
         ...parsed,
-        language: LANGUAGES[parsed.language] ? parsed.language : 'it',
+        language: 'it',
         cards: Array.isArray(parsed.cards) ? parsed.cards : [],
         selectedTopics: Array.isArray(parsed.selectedTopics) ? parsed.selectedTopics : [],
         newWordsPerDay: typeof parsed.newWordsPerDay === 'number' ? parsed.newWordsPerDay : 20,
@@ -944,6 +1065,7 @@ function loadState() {
         extraCardsChoice: typeof parsed.extraCardsChoice === 'number' ? parsed.extraCardsChoice : 20,
         doneCardsToday: typeof parsed.doneCardsToday === 'number' ? parsed.doneCardsToday : (parsed.doneToday || 0),
         newCardsToday: typeof parsed.newCardsToday === 'number' ? parsed.newCardsToday : 0,
+        todayLog: Array.isArray(parsed.todayLog) ? parsed.todayLog : [],
         options: {
           ...defaultOptions(),
           ...(parsed.options || {}),
@@ -951,12 +1073,7 @@ function loadState() {
         }
       };
       state.cards.forEach(ensureDirectionSrs);
-      if (state.todayKey !== getTodayKey()) {
-        state.todayKey = getTodayKey();
-        state.doneCardsToday = 0;
-        state.newCardsToday = 0;
-        saveState();
-      }
+      resetDayIfNeeded();
       syncOptionsUI();
       return;
     } catch (e) { console.error(e); }
@@ -981,15 +1098,6 @@ function createCardRecord(item) {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function setLanguage(langCode) {
-  if (!LANGUAGES[langCode]) return;
-  stopSpeech();
-  state.language = langCode;
-  saveState();
-  syncOptionsUI();
-  renderDashboard();
 }
 
 function syncExtraUi() {
@@ -1018,21 +1126,21 @@ function setExtraCount(num, btn) {
 }
 
 function syncOptionsUI() {
-  const langObj = LANGUAGES[state.language] || LANGUAGES.it;
-  document.getElementById('header-flag').textContent = langObj.flag;
-  document.getElementById('header-lang-badge').textContent = `${langObj.flag} ${langObj.name}`;
-
-  document.querySelectorAll('#lang-select .lang-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.lang === state.language);
-  });
-
   const rate = state.options.speechRate || 1.0;
   document.getElementById('speed-btn').textContent = rate < 0.95 ? '0.75×' : '1.0×';
 
   const nw = state.newWordsPerDay ?? 20;
   const mc = state.maxCardsPerDay ?? 100;
-  document.getElementById('new-words-slider').value = nw;
-  document.getElementById('max-cards-slider').value = mc;
+  const nwSlider = document.getElementById('new-words-slider');
+  const nwInput = document.getElementById('new-words-input');
+  const mcSlider = document.getElementById('max-cards-slider');
+  const mcInput = document.getElementById('max-cards-input');
+
+  if (nwSlider) nwSlider.value = Math.min(60, Math.max(0, nw));
+  if (nwInput && document.activeElement !== nwInput) nwInput.value = nw;
+  if (mcSlider) mcSlider.value = Math.min(300, Math.max(10, mc));
+  if (mcInput && document.activeElement !== mcInput) mcInput.value = mc;
+
   document.getElementById('new-words-val').textContent = `${nw} Vokabeln (= ${nw * 2} Karten)`;
   document.getElementById('max-cards-val').textContent = `${mc} Karten`;
   syncExtraUi();
@@ -1059,22 +1167,111 @@ function syncOptionsUI() {
   document.getElementById('adv-settings-wrap').style.display = isAdv ? 'block' : 'none';
   const advCount = new Set(state.cards.filter(isCardAdvancedReady).map(getWordSignature)).size;
   document.getElementById('stage-hint').innerHTML = isAdv
-    ? `<strong>Fortgeschritten:</strong> Trainiert Wörter, die du im Basis-Modus bereits ${MASTERY_THRESHOLD}× an verschiedenen Tagen in beiden Richtungen gemeistert hast (aktuell <strong>${advCount}</strong> Wörter freigeschaltet).`
-    : `<strong>Basis-Modus:</strong> Erst nur Infinitive & Nomen im Singular einprägen. Nach ${MASTERY_THRESHOLD} sicheren Wiederholungen über verschiedene Tage wandern Wörter in den Fortgeschrittenen-Modus.`;
+    ? `<strong>Fortgeschritten:</strong> Ideal für Wörter, die du im Basis-Modus bereits ${MASTERY_THRESHOLD}× gemeistert hast (aktuell <strong>${advCount}</strong> Wörter bereit – freies Üben ist jederzeit möglich).`
+    : `<strong>Basis-Modus:</strong> Erst Infinitive & Nomen im Singular einprägen. Bei Verben kannst du nach der Antwort optional Formen & Zeitformen einblenden.`;
 }
 
 function updateNewWordsLimit(val) {
-  const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+  if (val === '') return;
+  const parsed = parseInt(val, 10);
+  if (Number.isNaN(parsed)) return;
+  const num = Math.max(0, Math.min(999999, parsed));
   state.newWordsPerDay = num;
   saveState();
   renderDashboard();
 }
 
 function updateMaxCardsLimit(val) {
-  const num = Math.max(10, Math.min(500, parseInt(val, 10) || 100));
+  if (val === '') return;
+  const parsed = parseInt(val, 10);
+  if (Number.isNaN(parsed)) return;
+  const num = Math.max(1, Math.min(999999, parsed));
   state.maxCardsPerDay = num;
   saveState();
   renderDashboard();
+}
+
+function toggleTodayHistory() {
+  todayDrawerOpen = !todayDrawerOpen;
+  renderTodayPanel();
+}
+
+function formatTodaySequence(history) {
+  if (!Array.isArray(history) || history.length === 0) return '—';
+  const mapRating = r => (r === 1 || r === 2) ? 'richtig' : (r === 3 ? 'unsicher' : 'falsch');
+  const runs = [];
+  history.forEach(r => {
+    const label = mapRating(r);
+    const last = runs[runs.length - 1];
+    if (last && last.label === label) {
+      last.count++;
+    } else {
+      runs.push({ label, count: 1 });
+    }
+  });
+  return runs.map(x => `${x.count}× ${x.label}`).join(' → ');
+}
+
+function getDirectionFlagBadge(dir) {
+  return dir === 'target-de' ? '🇮🇹 IT → DE 🇩🇪' : '🇩🇪 DE → IT 🇮🇹';
+}
+
+function renderTodayPanel() {
+  resetDayIfNeeded();
+  const log = Array.isArray(state.todayLog) ? state.todayLog : [];
+  const totalToday = log.length;
+  const newCount = log.filter(x => x.isNewCard).length;
+  const revCount = totalToday - newCount;
+
+  const newWordsLimit = state.newWordsPerDay ?? 20;
+  const newCardsDone = state.newCardsToday || 0;
+  const newWordsDone = Math.floor(newCardsDone / 2);
+
+  document.getElementById('today-total-badge').textContent = `${totalToday} Karten`;
+  document.getElementById('today-headline').textContent = totalToday === 0
+    ? 'Heute noch keine Karten durchgegangen'
+    : `Heute durchgegangen: ${totalToday} Karte(n)`;
+  document.getElementById('today-pill-new').textContent = `${newCount} neu`;
+  document.getElementById('today-pill-rev').textContent = `${revCount} Wiederholungen`;
+  document.getElementById('today-pill-words').textContent = `${newWordsDone}/${newWordsLimit} neue Vokabeln`;
+
+  const drawer = document.getElementById('today-history-drawer');
+  const arrow = document.getElementById('today-toggle-arrow');
+  drawer.style.display = todayDrawerOpen ? 'block' : 'none';
+  arrow.textContent = todayDrawerOpen ? 'Liste schließen ▴' : 'Liste öffnen ▾';
+
+  if (!todayDrawerOpen) return;
+
+  const listEl = document.getElementById('today-history-list');
+  if (log.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">Du hast heute noch keine Karten bewertet.</div>';
+    return;
+  }
+
+  listEl.innerHTML = [...log].reverse().map(item => {
+    const card = state.cards.find(c => c.id === item.cardId);
+    const rw = card ? getCardTotalRightWrong(card) : { right: 0, wrong: 0 };
+    const totalAttempts = rw.right + rw.wrong;
+    const lastR = Array.isArray(item.history) && item.history.length > 0 ? item.history[item.history.length - 1] : 1;
+    const statusClass = (lastR === 1 || lastR === 2) ? 'tag-ok' : (lastR === 3 ? 'tag-mid' : 'tag-bad');
+    const flagBadge = getDirectionFlagBadge(item.dir);
+
+    return `
+      <div class="today-item">
+        <div>
+          <div class="today-item-word">
+            <span>${item.title}</span>
+            <span class="dir-flag-badge">${flagBadge}</span>
+          </div>
+          <div class="today-item-sub">${item.sub} · <span class="${statusClass}">${formatTodaySequence(item.history)}</span></div>
+        </div>
+        <div class="today-item-stats">
+          <div>Heute: <strong>${item.clicksToday}×</strong> geklickt</div>
+          <div>Gesamt: <strong>${totalAttempts}×</strong> (<span class="tag-ok">✓${rw.right}</span> · <span class="tag-bad">✗${rw.wrong}</span>)</div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function conjugateVerb(card, tenseKey) {
@@ -1157,12 +1354,7 @@ function shuffleArray(arr) {
 }
 
 function renderDashboard() {
-  if (state.todayKey !== getTodayKey()) {
-    state.todayKey = getTodayKey();
-    state.doneCardsToday = 0;
-    state.newCardsToday = 0;
-    saveState();
-  }
+  resetDayIfNeeded();
 
   const now = Date.now();
   const uniqueWordsCount = new Set(state.cards.map(getWordSignature)).size;
@@ -1173,26 +1365,14 @@ function renderDashboard() {
 
   const maxCards = state.maxCardsPerDay || 100;
   const doneCards = state.doneCardsToday || 0;
-  const newWordsLimit = state.newWordsPerDay ?? 20;
-  const newCardsLimit = newWordsLimit * 2;
-  const newCardsDone = state.newCardsToday || 0;
-  const newWordsDone = Math.floor(newCardsDone / 2);
-
-  const pct = Math.min(100, Math.round((doneCards / maxCards) * 100));
   const limitReached = doneCards >= maxCards;
 
-  document.getElementById('challenge-text').textContent = `${doneCards} / ${maxCards} Karten`;
-  document.getElementById('challenge-bar').style.width = `${pct}%`;
-  document.getElementById('challenge-status').textContent = limitReached
-    ? `✅ Tageslimit erreicht · Heute ${newWordsDone}/${newWordsLimit} neue Vokabeln (${newCardsDone}/${newCardsLimit} neue Karten)`
-    : `Heute: ${newWordsDone}/${newWordsLimit} neue Vokabeln (${newCardsDone}/${newCardsLimit} neue Karten) · Obergrenze: ${maxCards} Karten`;
-
   document.getElementById('extend-challenge-box').style.display = limitReached ? 'block' : 'none';
-
   document.getElementById('stat-total').textContent = uniqueWordsCount;
   document.getElementById('stat-weak').textContent = weakCount;
 
   syncOptionsUI();
+  renderTodayPanel();
 
   const topics = [...new Set(state.cards.map(c => c.topic))];
   const listEl = document.getElementById('topic-list');
@@ -1314,10 +1494,42 @@ function getAllowedDirections() {
 }
 
 function startSession(filterMode, customQuota = null) {
+  resetDayIfNeeded();
+
   if (state.cards.length === 0) {
     alert('Noch keine Karten vorhanden. Importiere zuerst Karten unter „Import“.');
     return;
   }
+
+  if (filterMode === 'today_clicked') {
+    const log = Array.isArray(state.todayLog) ? state.todayLog : [];
+    const matched = [];
+    log.forEach(entry => {
+      const card = state.cards.find(c => c.id === entry.cardId);
+      if (!card) return;
+      if (state.selectedTopics.length > 0 && !state.selectedTopics.includes(card.topic)) return;
+      matched.push({ card, dir: entry.dir || 'de-target', isNewCard: !!entry.isNewCard });
+    });
+
+    if (matched.length === 0) {
+      alert('Du hast heute noch keine Karten in den gewählten Themen angeklickt.');
+      return;
+    }
+
+    session.queue = shuffleArray(matched).map(it => ({
+      card: it.card,
+      dir: it.dir,
+      isNewCard: it.isNewCard,
+      prompt: buildCardContent(it.card, it.dir)
+    }));
+    session.index = 0;
+    session.countsTowardDailyLimit = false;
+    session.failedInSession = {};
+    switchView('study');
+    renderCard();
+    return;
+  }
+
   if (state.selectedTopics.length === 0) {
     alert('Bitte wähle mindestens ein Thema aus.');
     return;
@@ -1326,11 +1538,23 @@ function startSession(filterMode, customQuota = null) {
   let poolCards = state.cards.filter(c => state.selectedTopics.includes(c.topic));
 
   if (state.options.stage === 'adv') {
-    poolCards = poolCards.filter(isCardAdvancedReady);
-    if (poolCards.length === 0) {
-      alert(`Für den Fortgeschrittenen-Modus sind in den gewählten Themen noch keine Wörter bereit. Lerne sie zuerst im Basis-Modus (${MASTERY_THRESHOLD}× sicher/gut an verschiedenen Tagen).`);
-      return;
+    const readyCards = poolCards.filter(isCardAdvancedReady);
+    if (readyCards.length === 0) {
+      const proceed = confirm(
+        `Hinweis: Du hast diese Wörter in der Basisform noch nicht ${MASTERY_THRESHOLD}× gut/sicher gelernt. Möchtest du den Fortgeschrittenen-Modus trotzdem starten?`
+      );
+      if (!proceed) return;
+    } else if (readyCards.length < poolCards.length) {
+      const proceedPartial = confirm(
+        `Hinweis: Von ${poolCards.length} Wörtern sind erst ${readyCards.length} in der Basisform gut gelernt. Möchtest du trotzdem mit allen ${poolCards.length} Wörtern im Fortgeschrittenen-Modus starten?`
+      );
+      if (!proceedPartial) {
+        poolCards = readyCards;
+      }
+    } else {
+      poolCards = readyCards;
     }
+
     if (state.options.mode === 'vocab') {
       poolCards = poolCards.filter(c => c.type === 'noun' || c.type === 'phrase');
     } else if (state.options.mode === 'forms') {
@@ -1400,7 +1624,6 @@ function startSession(filterMode, customQuota = null) {
     const quota = Math.max(1, customQuota || 20);
     const extraCandidates = [];
 
-    // Zuerst unbegonnene neue Vokabeln (beide Richtungen)
     shuffleArray(poolCards).forEach(card => {
       const d = ensureDirectionSrs(card);
       const hasAnyProgress = (d['de-target'].reps || 0) > 0 || (d['target-de'].reps || 0) > 0;
@@ -1410,7 +1633,6 @@ function startSession(filterMode, customQuota = null) {
       }
     });
 
-    // Danach weitere Karten/Richtungen aus dem Pool
     shuffleArray(poolCards).forEach(card => {
       dirs.forEach(dir => {
         const s = getDirSrs(card, dir);
@@ -1459,9 +1681,10 @@ function startSession(filterMode, customQuota = null) {
 
 function buildCardContent(card, dir) {
   const stage = state.options.stage || 'basis';
-  const langLabel = (LANGUAGES[state.language] || LANGUAGES.it).name;
+  const langLabel = TARGET_LANG.name;
   const s = getDirSrs(card, dir);
-  const progressInfo = `Richtung ${dir === 'de-target' ? 'DE → ' + langLabel : langLabel + ' → DE'} · Basis: ${Math.min(MASTERY_THRESHOLD, s.goodReps || 0)}/${MASTERY_THRESHOLD}`;
+  const dirLabel = dir === 'de-target' ? 'DE → IT' : 'IT → DE';
+  const progressInfo = `${dirLabel} · Basis: ${Math.min(MASTERY_THRESHOLD, s.goodReps || 0)}/${MASTERY_THRESHOLD}`;
 
   const targetSg = getTargetText(card, 'sg');
   const targetPl = getTargetText(card, 'pl');
@@ -1489,25 +1712,25 @@ function buildCardContent(card, dir) {
     const nf = state.options.nounForm || 'both';
     if (nf === 'sg') {
       return dir === 'de-target'
-        ? { dir, frontIsTarget: false, targetText: targetSg, tag: 'Fortgeschritten · Singular', front: card.de_sg, frontSub: 'Nenne den Singular', backMain: targetSg, backSub: card.de_sg, conjHtml: '', note: card.note || '' }
-        : { dir, frontIsTarget: true, targetText: targetSg, tag: 'Fortgeschritten · Singular', front: targetSg, frontSub: 'Übersetze den Singular', backMain: card.de_sg, backSub: targetSg, conjHtml: '', note: card.note || '' };
+        ? { dir, frontIsTarget: false, targetText: targetSg, tag: `Fortgeschritten · Singular (${dirLabel})`, front: card.de_sg, frontSub: 'Nenne den Singular', backMain: targetSg, backSub: card.de_sg, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetSg, tag: `Fortgeschritten · Singular (${dirLabel})`, front: targetSg, frontSub: 'Übersetze den Singular', backMain: card.de_sg, backSub: targetSg, conjHtml: '', note: card.note || '' };
     }
     if (nf === 'pl') {
       return dir === 'de-target'
-        ? { dir, frontIsTarget: false, targetText: targetPl || targetSg, tag: 'Fortgeschritten · Plural', front: card.de_pl, frontSub: 'Nenne den Plural', backMain: targetPl, backSub: card.de_pl, conjHtml: '', note: card.note || '' }
-        : { dir, frontIsTarget: true, targetText: targetPl || targetSg, tag: 'Fortgeschritten · Plural', front: targetPl, frontSub: 'Übersetze den Plural', backMain: card.de_pl, backSub: card.de_pl, conjHtml: '', note: card.note || '' };
+        ? { dir, frontIsTarget: false, targetText: targetPl || targetSg, tag: `Fortgeschritten · Plural (${dirLabel})`, front: card.de_pl, frontSub: 'Nenne den Plural', backMain: targetPl, backSub: card.de_pl, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetPl || targetSg, tag: `Fortgeschritten · Plural (${dirLabel})`, front: targetPl, frontSub: 'Übersetze den Plural', backMain: card.de_pl, backSub: card.de_pl, conjHtml: '', note: card.note || '' };
     }
 
     const askForms = mode === 'forms' || (mode === 'all' && Math.random() < 0.7);
     if (askForms) {
       const bothTarget = `${targetSg} / ${targetPl}`;
       return dir === 'de-target'
-        ? { dir, frontIsTarget: false, targetText: bothTarget, tag: 'Fortgeschritten · Sg. & Pl.', front: `${card.de_sg} / ${card.de_pl}`, frontSub: 'Nenne Singular & Plural', backMain: bothTarget, backSub: `${card.de_sg} / ${card.de_pl}`, conjHtml: '', note: card.note || '' }
-        : { dir, frontIsTarget: true, targetText: bothTarget, tag: 'Fortgeschritten · Sg. & Pl.', front: bothTarget, frontSub: 'Übersetze Singular & Plural', backMain: `${card.de_sg} / ${card.de_pl}`, backSub: bothTarget, conjHtml: '', note: card.note || '' };
+        ? { dir, frontIsTarget: false, targetText: bothTarget, tag: `Fortgeschritten · Sg. & Pl. (${dirLabel})`, front: `${card.de_sg} / ${card.de_pl}`, frontSub: 'Nenne Singular & Plural', backMain: bothTarget, backSub: `${card.de_sg} / ${card.de_pl}`, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: bothTarget, tag: `Fortgeschritten · Sg. & Pl. (${dirLabel})`, front: bothTarget, frontSub: 'Übersetze Singular & Plural', backMain: `${card.de_sg} / ${card.de_pl}`, backSub: bothTarget, conjHtml: '', note: card.note || '' };
     }
     return dir === 'de-target'
-      ? { dir, frontIsTarget: false, targetText: targetSg, tag: 'Fortgeschritten · Nomen', front: card.de_sg, frontSub: '', backMain: targetSg, backSub: targetPl ? `Plural: ${targetPl}` : '', conjHtml: '', note: card.note || '' }
-      : { dir, frontIsTarget: true, targetText: targetSg, tag: 'Fortgeschritten · Nomen', front: targetSg, frontSub: '', backMain: card.de_sg, backSub: targetPl ? `Plural: ${targetPl} (${card.de_pl})` : '', conjHtml: '', note: card.note || '' };
+      ? { dir, frontIsTarget: false, targetText: targetSg, tag: `Fortgeschritten · Nomen (${dirLabel})`, front: card.de_sg, frontSub: '', backMain: targetSg, backSub: targetPl ? `Plural: ${targetPl}` : '', conjHtml: '', note: card.note || '' }
+      : { dir, frontIsTarget: true, targetText: targetSg, tag: `Fortgeschritten · Nomen (${dirLabel})`, front: targetSg, frontSub: '', backMain: card.de_sg, backSub: targetPl ? `Plural: ${targetPl} (${card.de_pl})` : '', conjHtml: '', note: card.note || '' };
   }
 
   if (card.type === 'verb') {
@@ -1550,18 +1773,69 @@ function buildCardContent(card, dir) {
     presTable += '</table>';
 
     return dir === 'de-target'
-      ? { dir, frontIsTarget: false, targetText: targetBase, tag: 'Verb · Infinitiv', front: card.de, frontSub: 'Nenne den Infinitiv', backMain: targetBase, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: vMode === 'infinitive' ? '' : presTable, note: card.note || '' }
-      : { dir, frontIsTarget: true, targetText: targetBase, tag: 'Verb · Infinitiv', front: targetBase, frontSub: '', backMain: card.de, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: vMode === 'infinitive' ? '' : presTable, note: card.note || '' };
+      ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Verb · Infinitiv (${dirLabel})`, front: card.de, frontSub: 'Nenne den Infinitiv', backMain: targetBase, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: vMode === 'infinitive' ? '' : presTable, note: card.note || '' }
+      : { dir, frontIsTarget: true, targetText: targetBase, tag: `Verb · Infinitiv (${dirLabel})`, front: targetBase, frontSub: '', backMain: card.de, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: vMode === 'infinitive' ? '' : presTable, note: card.note || '' };
   }
 
   return dir === 'de-target'
-    ? { dir, frontIsTarget: false, targetText: targetBase, tag: 'Fortgeschritten · Vokabel', front: card.de, frontSub: '', backMain: targetBase, backSub: '', conjHtml: '', note: card.note || '' }
-    : { dir, frontIsTarget: true, targetText: targetBase, tag: 'Fortgeschritten · Vokabel', front: targetBase, frontSub: '', backMain: card.de, backSub: '', conjHtml: '', note: card.note || '' };
+    ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Fortgeschritten · Vokabel (${dirLabel})`, front: card.de, frontSub: '', backMain: targetBase, backSub: '', conjHtml: '', note: card.note || '' }
+    : { dir, frontIsTarget: true, targetText: targetBase, tag: `Fortgeschritten · Vokabel (${dirLabel})`, front: targetBase, frontSub: '', backMain: card.de, backSub: '', conjHtml: '', note: card.note || '' };
+}
+
+function renderBasisVerbDrawer() {
+  const wrap = document.getElementById('basis-verb-extra-wrap');
+  const toggleBtn = document.getElementById('basis-verb-toggle-btn');
+  const drawer = document.getElementById('basis-verb-drawer');
+  const entry = session.currentEntry;
+
+  if (!entry || state.options.stage !== 'basis' || entry.card.type !== 'verb' || !session.answerRevealed) {
+    wrap.style.display = 'none';
+    return;
+  }
+
+  wrap.style.display = 'block';
+  toggleBtn.textContent = session.basisVerbOpen ? '📖 Formen & Zeiten ausblenden' : '📖 Formen & Zeiten anzeigen';
+  drawer.style.display = session.basisVerbOpen ? 'block' : 'none';
+
+  if (!session.basisVerbOpen) return;
+
+  const activeTense = session.basisVerbTense || 'presente';
+  const forms = conjugateVerb(entry.card, activeTense);
+  const targetBase = getTargetText(entry.card, 'base');
+
+  const tabsHtml = TENSES.map(t => {
+    const shortName = t.label.split(' / ')[0];
+    const cls = t.key === activeTense ? 'tense-mini-btn active' : 'tense-mini-btn';
+    return `<button class="${cls}" onclick="selectBasisVerbTense('${t.key}')">${shortName}</button>`;
+  }).join('');
+
+  let rowsHtml = '';
+  for (let i = 0; i < 6; i++) {
+    rowsHtml += `<tr><td>${PERSONS[i]}</td><td>${forms[i]}</td></tr>`;
+  }
+
+  drawer.innerHTML = `
+    <div class="tense-mini-bar">${tabsHtml}</div>
+    <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">${targetBase} (${entry.card.de})</div>
+    <table class="conj-table">${rowsHtml}</table>
+  `;
+}
+
+function toggleBasisVerbDrawer() {
+  session.basisVerbOpen = !session.basisVerbOpen;
+  renderBasisVerbDrawer();
+}
+
+function selectBasisVerbTense(tenseKey) {
+  session.basisVerbTense = tenseKey;
+  renderBasisVerbDrawer();
 }
 
 function renderCard() {
   stopSpeech();
   session.answerRevealed = false;
+  session.basisVerbOpen = false;
+  session.basisVerbTense = 'presente';
   document.getElementById('tts-status').textContent = '';
 
   if (session.index >= session.queue.length) {
@@ -1585,6 +1859,7 @@ function renderCard() {
 
   document.getElementById('card-reveal-area').style.display = 'block';
   document.getElementById('card-back').style.display = 'none';
+  document.getElementById('basis-verb-extra-wrap').style.display = 'none';
 
   document.getElementById('prev-card-btn').disabled = session.index <= 0;
   document.getElementById('skip-card-btn').disabled = false;
@@ -1596,7 +1871,8 @@ function renderCard() {
   const wasFailedToday = !!session.failedInSession[key];
   [1, 2, 3, 4].forEach(r => {
     const sim = calcNextSRS(s, r, wasFailedToday);
-    const label = sim.interval < 1 ? 'In dieser Runde' : sim.interval === 1 ? '1 Tag (morgen)' : `${Math.round(sim.interval)} Tage`;
+    const days = Math.round((sim.due - Date.now()) / DAY_MS);
+    const label = sim.interval < 1 ? 'In dieser Runde' : days <= 1 ? 'Morgen (ab 0 Uhr)' : `In ${days} Tagen`;
     document.getElementById(`hint-${r}`).textContent = label;
   });
 }
@@ -1628,6 +1904,7 @@ function revealAnswer() {
   document.getElementById('card-back-sub').textContent = p.backSub;
   document.getElementById('card-conj-container').innerHTML = p.conjHtml;
   document.getElementById('card-note').textContent = p.note ? `💡 ${p.note}` : '';
+  renderBasisVerbDrawer();
   updateTtsButtonState();
 }
 
@@ -1651,21 +1928,24 @@ function calcNextSRS(srs, rating, hadFailedInSession = false) {
   }
 
   if (hadFailedInSession) {
-    const stepInt = rating === 3 ? 0.5 : 1;
+    const stepDays = rating === 3 ? 0 : 1;
     const isNewGoodDay = lastGoodDay !== todayStr;
     return {
       reps: rating === 3 ? reps : Math.max(1, reps),
       goodReps: isNewGoodDay && rating !== 3 ? goodReps + 1 : goodReps,
-      interval: stepInt,
+      interval: stepDays || 0.5,
       ease: rating === 3 ? Math.max(1.3, ease - 0.1) : ease,
-      due: Date.now() + stepInt * DAY_MS,
+      due: stepDays === 0 ? Date.now() + 0.5 * DAY_MS : getStartOfNextDayMs(stepDays),
       lastGoodDay: (isNewGoodDay && rating !== 3) ? todayStr : lastGoodDay
     };
   }
 
   if (rating === 3) {
-    const nextInt = reps === 0 ? 0.5 : Math.max(1, Math.round(interval * 0.5));
-    return { reps: reps + 1, goodReps, interval: nextInt, ease: Math.max(1.3, ease - 0.1), due: Date.now() + nextInt * DAY_MS, lastGoodDay };
+    if (reps === 0) {
+      return { reps: reps + 1, goodReps, interval: 0.5, ease: Math.max(1.3, ease - 0.1), due: Date.now() + 0.5 * DAY_MS, lastGoodDay };
+    }
+    const nextDays = Math.max(1, Math.round(interval * 0.5));
+    return { reps: reps + 1, goodReps, interval: nextDays, ease: Math.max(1.3, ease - 0.1), due: getStartOfNextDayMs(nextDays), lastGoodDay };
   }
 
   const isNewGoodDay = lastGoodDay !== todayStr;
@@ -1674,13 +1954,39 @@ function calcNextSRS(srs, rating, hadFailedInSession = false) {
 
   if (rating === 2) {
     const steps = [1, 3, 7, 14];
-    const nextInt = reps < steps.length ? steps[reps] : Math.round(interval * 1.6);
-    return { reps: reps + 1, goodReps: nextGoodReps, interval: nextInt, ease, due: Date.now() + nextInt * DAY_MS, lastGoodDay: nextLastGoodDay };
+    const nextDays = reps < steps.length ? steps[reps] : Math.max(1, Math.round(interval * 1.6));
+    return { reps: reps + 1, goodReps: nextGoodReps, interval: nextDays, ease, due: getStartOfNextDayMs(nextDays), lastGoodDay: nextLastGoodDay };
   }
 
   const steps = [1, 3, 9, 15];
-  const nextInt = reps < steps.length ? steps[reps] : Math.round(interval * 1.75);
-  return { reps: reps + 1, goodReps: nextGoodReps, interval: nextInt, ease: ease + 0.1, due: Date.now() + nextInt * DAY_MS, lastGoodDay: nextLastGoodDay };
+  const nextDays = reps < steps.length ? steps[reps] : Math.max(1, Math.round(interval * 1.75));
+  return { reps: reps + 1, goodReps: nextGoodReps, interval: nextDays, ease: ease + 0.1, due: getStartOfNextDayMs(nextDays), lastGoodDay: nextLastGoodDay };
+}
+
+function recordTodayLogEntry(card, dir, isNewCard, rating) {
+  resetDayIfNeeded();
+  const key = `${card.id}__${dir}`;
+  const title = card.type === 'noun'
+    ? `${card.de_sg} / ${getTargetText(card, 'sg')}`
+    : `${card.de} / ${getTargetText(card, 'base')}`;
+
+  if (!Array.isArray(state.todayLog)) state.todayLog = [];
+  const existing = state.todayLog.find(x => x.key === key);
+  if (existing) {
+    existing.clicksToday = (existing.clicksToday || 0) + 1;
+    existing.history.push(rating);
+  } else {
+    state.todayLog.push({
+      key,
+      cardId: card.id,
+      dir,
+      title,
+      sub: `${card.topic}${isNewCard ? ' · Neu' : ' · Wdh.'}`,
+      isNewCard: !!isNewCard,
+      clicksToday: 1,
+      history: [rating]
+    });
+  }
 }
 
 function rateCard(rating) {
@@ -1690,25 +1996,40 @@ function rateCard(rating) {
   const s = getDirSrs(card, dir);
   const key = `${card.id}__${dir}`;
 
-  const wasUnseenToday = s.lastReviewed === null || new Date(s.lastReviewed).toDateString() !== new Date().toDateString();
   const hadFailedInSession = !!session.failedInSession[key];
+  const wasCountedAsDoneToday = !!session.countedDoneTodayMap?.[key];
+  const wasCountedAsNewToday = !!session.countedNewTodayMap?.[key];
+
+  if (!session.countedDoneTodayMap) session.countedDoneTodayMap = {};
+  if (!session.countedNewTodayMap) session.countedNewTodayMap = {};
 
   if (rating === 4) {
     session.failedInSession[key] = true;
   }
 
   const next = calcNextSRS(s, rating, hadFailedInSession);
+  const incRight = (rating === 1 || rating === 2) ? 1 : 0;
+  const incWrong = (rating === 3 || rating === 4) ? 1 : 0;
+
   card.dirSrs[dir] = {
     ...next,
     lastReviewed: Date.now(),
-    lastRating: rating
+    lastRating: rating,
+    totalRight: (s.totalRight || 0) + incRight,
+    totalWrong: (s.totalWrong || 0) + incWrong
   };
 
-  if (session.countsTowardDailyLimit && wasUnseenToday && rating !== 4) {
+  recordTodayLogEntry(card, dir, entry.isNewCard, rating);
+
+  if (session.countsTowardDailyLimit && rating !== 4) {
     state.todayKey = getTodayKey();
-    state.doneCardsToday = (state.doneCardsToday || 0) + 1;
-    if (entry.isNewCard) {
+    if (!wasCountedAsDoneToday) {
+      state.doneCardsToday = (state.doneCardsToday || 0) + 1;
+      session.countedDoneTodayMap[key] = true;
+    }
+    if (entry.isNewCard && !wasCountedAsNewToday) {
       state.newCardsToday = (state.newCardsToday || 0) + 1;
+      session.countedNewTodayMap[key] = true;
     }
   }
 
@@ -1791,6 +2112,7 @@ function clearAllCards() {
   state.selectedTopics = [];
   state.doneCardsToday = 0;
   state.newCardsToday = 0;
+  state.todayLog = [];
   saveState();
   renderDashboard();
   populateTopicControls();
@@ -1881,8 +2203,14 @@ function mergeCurrentTopic() {
       const srcDir = ensureDirectionSrs(c);
       const tgtDir = ensureDirectionSrs(existingTarget);
       ['de-target', 'target-de'].forEach(dKey => {
+        tgtDir[dKey].totalRight = (tgtDir[dKey].totalRight || 0) + (srcDir[dKey].totalRight || 0);
+        tgtDir[dKey].totalWrong = (tgtDir[dKey].totalWrong || 0) + (srcDir[dKey].totalWrong || 0);
         if ((srcDir[dKey].goodReps || 0) > (tgtDir[dKey].goodReps || 0) || (srcDir[dKey].interval || 0) > (tgtDir[dKey].interval || 0)) {
-          tgtDir[dKey] = { ...srcDir[dKey] };
+          tgtDir[dKey] = {
+            ...srcDir[dKey],
+            totalRight: tgtDir[dKey].totalRight,
+            totalWrong: tgtDir[dKey].totalWrong
+          };
         }
       });
     } else {
@@ -1956,6 +2284,7 @@ function renderLibrary() {
     const title = c.type === 'noun' ? (tPl ? `${tSg} / ${tPl}` : tSg) : tBase;
     const sub = c.type === 'noun' ? (c.de_pl ? `${c.de_sg} / ${c.de_pl}` : c.de_sg) : c.de;
     const sum = getCardSummarySrs(c);
+    const rw = getCardTotalRightWrong(c);
     const stageBadge = isCardAdvancedReady(c) ? '🚀 Fortg.' : `🌱 ${sum.goodReps || 0}/3`;
     const otherTopics = state.cards.filter(other => other.id !== c.id && getWordSignature(other) === getWordSignature(c)).map(o => o.topic);
     const extraTopicNote = otherTopics.length > 0 ? ` · auch in: ${[...new Set(otherTopics)].join(', ')}` : '';
@@ -1963,7 +2292,7 @@ function renderLibrary() {
       <div class="vocab-row">
         <div>
           <div style="font-weight:700;">${title}</div>
-          <div style="font-size:0.84rem; color:var(--text-muted);">${sub} · <em>${c.topic}</em>${extraTopicNote} (${stageBadge})</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">${sub} · <em>${c.topic}</em>${extraTopicNote} (${stageBadge} · <span class="tag-ok">✓ ${rw.right}</span> · <span class="tag-bad">✗ ${rw.wrong}</span>)</div>
         </div>
         <button class="del-btn" onclick="deleteCard('${c.id}')">🗑️</button>
       </div>
