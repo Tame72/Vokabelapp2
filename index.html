@@ -190,17 +190,31 @@
     .stat-num.danger { color: var(--danger); }
     .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
-    /* Topic Chips */
+    /* Topic Chips & Reorder Controls */
     .topic-list { display: flex; flex-direction: column; gap: 8px; }
     .topic-item {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface-2); padding: 12px 14px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface-2); padding: 10px 12px; border-radius: 12px;
       cursor: pointer; border: 2px solid transparent; transition: 0.15s;
     }
     .topic-item.selected { border-color: var(--primary); background: rgba(16, 185, 129, 0.14); }
-    .topic-info { display: flex; flex-direction: column; }
-    .topic-title { font-weight: 600; font-size: 0.98rem; }
-    .topic-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .topic-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .topic-title { font-weight: 600; font-size: 0.96rem; word-break: break-word; }
+    .topic-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .topic-right { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .move-btns { display: flex; flex-direction: column; gap: 3px; }
+    .move-btn {
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+    .move-btn:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+    .move-btn:disabled { opacity: 0.25; cursor: not-allowed; }
     .badge {
       font-size: 0.72rem; padding: 3px 8px; border-radius: 99px; font-weight: 600;
       background: rgba(255,255,255,0.1); color: var(--text);
@@ -629,7 +643,7 @@
         <button class="seg-btn" data-val="target-de" onclick="setOpt('dir','target-de',this)">🇮🇹 IT → DE 🇩🇪</button>
       </div>
 
-      <button class="btn btn-primary" onclick="startSession('daily')">▶ Tagespensum starten (Wiederholen + Neu)</button>
+      <button class="btn btn-primary" onclick="startSession('daily')">▶ Tagespensum starten (Neu zuerst + Wdh.)</button>
       <button class="btn btn-accent" onclick="startSession('today_clicked')">🔁 Heute bereits durchgegangene wiederholen</button>
       <button class="btn btn-warn" onclick="startSession('weak')">🎯 Nur „Unsicher / Geraten“ üben</button>
       <button class="btn btn-secondary" onclick="startSession('cram')">🔄 Frei üben (zählt nicht ins Tagespensum)</button>
@@ -707,7 +721,7 @@
     </div>
   </section>
 
-  <!-- VIEW 3: BATCH IMPORT -->
+  <!-- VIEW 3: BATCH IMPORT & EXPORT -->
   <section id="view-import" class="view">
     <div class="panel">
       <h2>JSON-Import (Neue Themenpakete)</h2>
@@ -721,11 +735,20 @@
     </div>
 
     <div class="panel">
-      <h2>Backup & Datensicherung</h2>
+      <h2>Export & Datensicherung</h2>
       <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-        Exportiere deinen kompletten Lernstand inklusive aller eigenen Karten als JSON-Datei.
+        Exportiere wahlweise den kompletten Stand mit Lernstand, nur die reinen Karten ohne Lernstand oder gezielt ein einzelnes Thema.
       </p>
-      <button class="btn btn-secondary" onclick="exportBackup()">📤 Komplettes Backup herunterladen</button>
+      <button class="btn btn-primary" onclick="exportBackup()">📤 Komplettes Backup (inkl. Lernstand)</button>
+      <button class="btn btn-accent" onclick="exportCardsOnly()">📄 Nur Karten exportieren (ohne Lernstand)</button>
+
+      <div class="grammar-box" style="margin-top:14px; margin-bottom:6px;">
+        <div class="sub-label" style="margin-top:0;">Einzelnes Thema exportieren:</div>
+        <select id="export-topic-select" style="margin-bottom:10px;"></select>
+        <button class="btn btn-secondary" style="margin-top:0;" onclick="exportSingleTopic(false)">📁 Thema als Karten-JSON (ohne Lernstand)</button>
+        <button class="btn btn-secondary" onclick="exportSingleTopic(true)">💾 Thema als Backup (mit Lernstand)</button>
+      </div>
+
       <button class="btn btn-secondary" style="color:#f87171;" onclick="clearAllCards()">🗑️ Alle Karten & Themen leeren</button>
     </div>
   </section>
@@ -780,7 +803,7 @@
 </nav>
 
 <script>
-const STORAGE_KEY = 'vokabeltrainer_omar_nina_v9';
+const STORAGE_KEY = 'vokabeltrainer_omar_nina_v10';
 const DAY_MS = 86400000;
 const MASTERY_THRESHOLD = 3;
 
@@ -843,6 +866,7 @@ let state = {
   language: 'it',
   cards: [],
   selectedTopics: [],
+  topicOrder: [],
   newWordsPerDay: 20,
   maxCardsPerDay: 100,
   extraCardsChoice: 20,
@@ -1036,6 +1060,30 @@ function makeId(item) {
   return `${(item.topic || '').toLowerCase().trim()}::${getWordSignature(item)}`;
 }
 
+function getOrderedTopics() {
+  const existing = [...new Set(state.cards.map(c => c.topic))];
+  const order = Array.isArray(state.topicOrder) ? state.topicOrder : [];
+  const filteredOrder = order.filter(t => existing.includes(t));
+  const missing = existing.filter(t => !filteredOrder.includes(t));
+  const merged = [...filteredOrder, ...missing];
+  state.topicOrder = merged;
+  return merged;
+}
+
+function moveTopic(topic, delta, event) {
+  if (event) event.stopPropagation();
+  const ordered = getOrderedTopics();
+  const idx = ordered.indexOf(topic);
+  if (idx < 0) return;
+  const targetIdx = idx + delta;
+  if (targetIdx < 0 || targetIdx >= ordered.length) return;
+  const [moved] = ordered.splice(idx, 1);
+  ordered.splice(targetIdx, 0, moved);
+  state.topicOrder = ordered;
+  saveState();
+  renderDashboard();
+}
+
 function resetDayIfNeeded() {
   if (state.todayKey !== getTodayKey()) {
     state.todayKey = getTodayKey();
@@ -1060,6 +1108,7 @@ function loadState() {
         language: 'it',
         cards: Array.isArray(parsed.cards) ? parsed.cards : [],
         selectedTopics: Array.isArray(parsed.selectedTopics) ? parsed.selectedTopics : [],
+        topicOrder: Array.isArray(parsed.topicOrder) ? parsed.topicOrder : [],
         newWordsPerDay: typeof parsed.newWordsPerDay === 'number' ? parsed.newWordsPerDay : 20,
         maxCardsPerDay: typeof parsed.maxCardsPerDay === 'number' ? parsed.maxCardsPerDay : (parsed.dailyGoal || 100),
         extraCardsChoice: typeof parsed.extraCardsChoice === 'number' ? parsed.extraCardsChoice : 20,
@@ -1073,6 +1122,7 @@ function loadState() {
         }
       };
       state.cards.forEach(ensureDirectionSrs);
+      getOrderedTopics();
       resetDayIfNeeded();
       syncOptionsUI();
       return;
@@ -1080,6 +1130,7 @@ function loadState() {
   }
   state.cards = [];
   state.selectedTopics = [];
+  state.topicOrder = [];
   saveState();
   syncOptionsUI();
 }
@@ -1374,7 +1425,7 @@ function renderDashboard() {
   syncOptionsUI();
   renderTodayPanel();
 
-  const topics = [...new Set(state.cards.map(c => c.topic))];
+  const topics = getOrderedTopics();
   const listEl = document.getElementById('topic-list');
   listEl.innerHTML = '';
 
@@ -1386,7 +1437,7 @@ function renderDashboard() {
 
   const neglectedTopics = [];
 
-  topics.forEach(topic => {
+  topics.forEach((topic, tIdx) => {
     const tCards = state.cards.filter(c => c.topic === topic);
     const tDue = tCards.filter(c => {
       const d = ensureDirectionSrs(c);
@@ -1407,15 +1458,20 @@ function renderDashboard() {
     div.onclick = () => toggleTopic(topic);
 
     const lastText = daysAgo === null ? 'Noch nie gelernt' : daysAgo === 0 ? 'Heute geübt' : `Vor ${daysAgo} Tag(en)`;
+    const safeTopicAttr = topic.replace(/'/g, '&#39;');
     div.innerHTML = `
       <div class="topic-info">
         <span class="topic-title">${isSelected ? '✅' : '⬜'} ${topic}</span>
         <span class="topic-meta">${tCards.length} Vokabeln · ${tAdv} fortgeschritten · ${lastText}</span>
       </div>
-      <div style="display:flex; gap:6px; align-items:center;">
+      <div class="topic-right">
         ${tAdv > 0 ? `<span class="badge adv">${tAdv}🚀</span>` : ''}
         ${isNeglected ? '<span class="badge neglected">Fällig</span>' : ''}
         ${tDue > 0 ? `<span class="badge due">${tDue}</span>` : ''}
+        <div class="move-btns" onclick="event.stopPropagation()">
+          <button class="move-btn" title="Nach oben" ${tIdx === 0 ? 'disabled' : ''} onclick="moveTopic('${safeTopicAttr}', -1, event)">↑</button>
+          <button class="move-btn" title="Nach unten" ${tIdx === topics.length - 1 ? 'disabled' : ''} onclick="moveTopic('${safeTopicAttr}', 1, event)">↓</button>
+        </div>
       </div>
     `;
     listEl.appendChild(div);
@@ -1444,8 +1500,8 @@ function toggleTopic(topic) {
 }
 
 function toggleAllTopics() {
-  const all = [...new Set(state.cards.map(c => c.topic))];
-  state.selectedTopics = state.selectedTopics.length === all.length ? [] : all;
+  const all = getOrderedTopics();
+  state.selectedTopics = state.selectedTopics.length === all.length ? [] : [...all];
   saveState();
   renderDashboard();
 }
@@ -1586,7 +1642,13 @@ function startSession(filterMode, customQuota = null) {
         dirs.forEach(dir => {
           const s = d[dir];
           if ((s.reps || 0) > 0 && s.due <= now) {
-            dueReviews.push({ card, dir, isNewCard: false, due: s.due });
+            dueReviews.push({
+              card,
+              dir,
+              isNewCard: false,
+              lastReviewed: s.lastReviewed || 0,
+              interval: s.interval || 0
+            });
           } else if ((s.reps || 0) === 0 && s.due <= now) {
             dueUnseenDirs.push({ card, dir, isNewCard: true });
           }
@@ -1594,7 +1656,13 @@ function startSession(filterMode, customQuota = null) {
       }
     });
 
-    dueReviews.sort((a, b) => a.due - b.due);
+    // Option A: Neuere Wiederholungen (zuletzt erst kürzlich gelernt) haben höhere Priorität
+    dueReviews.sort((a, b) => {
+      if (b.lastReviewed !== a.lastReviewed) {
+        return b.lastReviewed - a.lastReviewed;
+      }
+      return a.interval - b.interval;
+    });
 
     const newWordsLimit = state.newWordsPerDay ?? 20;
     const newCardsLimit = newWordsLimit * 2;
@@ -1618,8 +1686,12 @@ function startSession(filterMode, customQuota = null) {
       addedNew++;
     }
 
-    const combinedDue = [...scheduledNewCards, ...dueReviews].slice(0, remainingTotalCap);
-    items = shuffleArray(combinedDue);
+    const orderedNew = shuffleArray(scheduledNewCards);
+    const remainingSlotsForReviews = Math.max(0, remainingTotalCap - orderedNew.length);
+    const orderedReviews = dueReviews.slice(0, remainingSlotsForReviews);
+
+    // Neue Karten immer zuerst, danach Wiederholungen nach Frische
+    items = [...orderedNew, ...orderedReviews];
   } else if (filterMode === 'extra') {
     const quota = Math.max(1, customQuota || 20);
     const extraCandidates = [];
@@ -1636,12 +1708,15 @@ function startSession(filterMode, customQuota = null) {
     shuffleArray(poolCards).forEach(card => {
       dirs.forEach(dir => {
         const s = getDirSrs(card, dir);
-        extraCandidates.push({ card, dir, isNewCard: (s.reps || 0) === 0, prio: 2 });
+        extraCandidates.push({ card, dir, isNewCard: (s.reps || 0) === 0, prio: 2, lastReviewed: s.lastReviewed || 0 });
       });
     });
 
-    extraCandidates.sort((a, b) => a.prio - b.prio);
-    items = shuffleArray(extraCandidates.slice(0, quota));
+    extraCandidates.sort((a, b) => {
+      if (a.prio !== b.prio) return a.prio - b.prio;
+      return (b.lastReviewed || 0) - (a.lastReviewed || 0);
+    });
+    items = extraCandidates.slice(0, quota);
   } else if (filterMode === 'weak') {
     dirs.forEach(dir => {
       poolCards.forEach(card => {
@@ -2068,6 +2143,7 @@ function importJSON() {
 
     let added = 0, updated = 0;
     const newTopics = new Set(state.selectedTopics);
+    const orderSet = new Set(getOrderedTopics());
 
     items.forEach(item => {
       if (!item.topic || !item.type) return;
@@ -2084,11 +2160,14 @@ function importJSON() {
         added++;
       }
       newTopics.add(item.topic);
+      orderSet.add(item.topic);
     });
 
     state.selectedTopics = [...newTopics];
+    state.topicOrder = [...orderSet];
     saveState();
     renderDashboard();
+    populateExportTopicSelect();
     statusEl.innerHTML = `<span style="color:var(--primary);">✅ Import erfolgreich: ${added} neu, ${updated} aktualisiert.</span>`;
     document.getElementById('import-textarea').value = '';
   } catch (err) {
@@ -2096,31 +2175,114 @@ function importJSON() {
   }
 }
 
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+function stripProgressFromCard(card) {
+  const clean = {};
+  const allowedKeys = [
+    'type', 'topic', 'de', 'de_sg', 'de_pl',
+    'it', 'it_sg', 'it_pl', 'target', 'target_sg', 'target_pl',
+    'aux', 'group', 'irregular', 'note'
+  ];
+  allowedKeys.forEach(k => {
+    if (card[k] !== undefined && card[k] !== null && card[k] !== '') {
+      clean[k] = card[k];
+    }
+  });
+  return clean;
+}
+
+function downloadJsonFile(dataObj, filename) {
+  const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `vokabeltrainer-omar-nina-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function slugifyFilenamePart(str) {
+  return String(str || 'thema')
+    .toLowerCase()
+    .replace(/[^a-z0-9äöüß]+/gi, '-')
+    .replace(/^-+|-+$/g, '') || 'thema';
+}
+
+function exportBackup() {
+  const dateStr = new Date().toISOString().slice(0, 10);
+  downloadJsonFile(state, `vokabeltrainer-omar-nina-backup-${dateStr}.json`);
+}
+
+function exportCardsOnly() {
+  if (state.cards.length === 0) {
+    alert('Keine Karten zum Exportieren vorhanden.');
+    return;
+  }
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const cleanCards = state.cards.map(stripProgressFromCard);
+  downloadJsonFile(cleanCards, `vokabeln-nur-karten-${dateStr}.json`);
+}
+
+function populateExportTopicSelect() {
+  const sel = document.getElementById('export-topic-select');
+  if (!sel) return;
+  const topics = getOrderedTopics();
+  const prev = sel.value;
+  if (topics.length === 0) {
+    sel.innerHTML = '<option value="">Keine Themen vorhanden</option>';
+    return;
+  }
+  sel.innerHTML = topics.map(t => {
+    const cnt = state.cards.filter(c => c.topic === t).length;
+    return `<option value="${t.replace(/"/g, '&quot;')}">${t} (${cnt})</option>`;
+  }).join('');
+  if (topics.includes(prev)) sel.value = prev;
+}
+
+function exportSingleTopic(withProgress) {
+  const topic = document.getElementById('export-topic-select').value;
+  if (!topic) {
+    alert('Bitte wähle ein Thema aus.');
+    return;
+  }
+  const tCards = state.cards.filter(c => c.topic === topic);
+  if (tCards.length === 0) {
+    alert('In diesem Thema sind keine Karten vorhanden.');
+    return;
+  }
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const slug = slugifyFilenamePart(topic);
+
+  if (withProgress) {
+    downloadJsonFile({
+      topic,
+      exportedAt: new Date().toISOString(),
+      cards: tCards
+    }, `thema-backup-${slug}-${dateStr}.json`);
+  } else {
+    downloadJsonFile(
+      tCards.map(stripProgressFromCard),
+      `thema-karten-${slug}-${dateStr}.json`
+    );
+  }
 }
 
 function clearAllCards() {
   if (!confirm('Bist du dir wirklich sicher, dass du ALLE Karten und Themen unwiderruflich löschen möchtest?')) return;
   state.cards = [];
   state.selectedTopics = [];
+  state.topicOrder = [];
   state.doneCardsToday = 0;
   state.newCardsToday = 0;
   state.todayLog = [];
   saveState();
   renderDashboard();
   populateTopicControls();
+  populateExportTopicSelect();
   renderLibrary();
 }
 
 function populateTopicControls() {
-  const topics = [...new Set(state.cards.map(c => c.topic))];
+  const topics = getOrderedTopics();
   const filterSel = document.getElementById('lib-topic-filter');
   const prevFilter = filterSel.value;
 
@@ -2141,7 +2303,7 @@ function populateTopicControls() {
 function onTopicFilterChange(shouldRenderList = true) {
   const selectedTopic = document.getElementById('lib-topic-filter').value;
   const toolsBox = document.getElementById('topic-tools-box');
-  const allTopics = [...new Set(state.cards.map(c => c.topic))];
+  const allTopics = getOrderedTopics();
 
   if (selectedTopic === '__ALL__') {
     toolsBox.style.display = 'none';
@@ -2172,8 +2334,10 @@ function renameCurrentTopic() {
   });
 
   state.selectedTopics = [...new Set(state.selectedTopics.map(t => t === oldTopic ? newTopic : t))];
+  state.topicOrder = [...new Set(getOrderedTopics().map(t => t === oldTopic ? newTopic : t))];
   saveState();
   populateTopicControls();
+  populateExportTopicSelect();
   document.getElementById('lib-topic-filter').value = newTopic;
   onTopicFilterChange(true);
   renderDashboard();
@@ -2223,8 +2387,10 @@ function mergeCurrentTopic() {
 
   state.cards = remaining;
   state.selectedTopics = [...new Set(state.selectedTopics.map(t => t === sourceTopic ? targetTopic : t))];
+  state.topicOrder = getOrderedTopics().filter(t => t !== sourceTopic);
   saveState();
   populateTopicControls();
+  populateExportTopicSelect();
   document.getElementById('lib-topic-filter').value = targetTopic;
   onTopicFilterChange(true);
   renderDashboard();
@@ -2243,8 +2409,10 @@ function deleteCurrentTopic() {
 
   state.cards = state.cards.filter(c => c.topic !== topic);
   state.selectedTopics = state.selectedTopics.filter(t => t !== topic);
+  state.topicOrder = getOrderedTopics().filter(t => t !== topic);
   saveState();
   populateTopicControls();
+  populateExportTopicSelect();
   renderLibrary();
   renderDashboard();
 }
@@ -2305,6 +2473,7 @@ function deleteCard(id) {
   state.cards = state.cards.filter(c => c.id !== id);
   saveState();
   populateTopicControls();
+  populateExportTopicSelect();
   renderLibrary();
   renderDashboard();
 }
@@ -2317,6 +2486,7 @@ function switchView(name) {
   document.getElementById(`nav-${name}`).classList.add('active');
 
   if (name === 'home') renderDashboard();
+  if (name === 'import') populateExportTopicSelect();
   if (name === 'library') {
     populateTopicControls();
     renderLibrary();
