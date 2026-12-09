@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Vokabeltrainer Omar Nina" />
-  <title>Vokabeltrainer Omar Nina</title>
+  <meta name="apple-mobile-web-app-title" content="Polyglot" />
+  <title>Polyglot</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -37,14 +37,41 @@
       z-index: 20;
       background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(12px);
-      padding: 14px 16px;
+      padding: 12px 16px;
       border-bottom: 1px solid #1e293b;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    header h1 { font-size: 1.08rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+    header h1 { font-size: 1.04rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .lang-pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: 0.15s;
+    }
+    .lang-pill-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+    }
     .container { max-width: 680px; margin: 0 auto; padding: 16px; }
     .view { display: none; }
     .view.active { display: block; }
@@ -195,26 +222,39 @@
     .topic-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--surface-2); padding: 10px 12px; border-radius: 12px;
-      cursor: pointer; border: 2px solid transparent; transition: 0.15s;
+      cursor: pointer; border: 2px solid transparent; transition: transform 0.12s, border-color 0.15s, background 0.15s, opacity 0.15s;
+      user-select: none;
     }
     .topic-item.selected { border-color: var(--primary); background: rgba(16, 185, 129, 0.14); }
+    .topic-item.dragging {
+      opacity: 0.55;
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .topic-item.drag-over-top {
+      border-top: 3px solid var(--accent);
+    }
+    .topic-item.drag-over-bottom {
+      border-bottom: 3px solid var(--accent);
+    }
+    .drag-handle {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 4px 6px 4px 2px;
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: -1px;
+    }
+    .drag-handle:active { cursor: grabbing; color: var(--accent); }
     .topic-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
     .topic-title { font-weight: 600; font-size: 0.96rem; word-break: break-word; }
     .topic-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
     .topic-right { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-    .move-btns { display: flex; flex-direction: column; gap: 3px; }
-    .move-btn {
-      background: rgba(15, 23, 42, 0.65);
-      color: var(--text-muted);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 6px;
-      padding: 1px 7px;
-      font-size: 0.72rem;
-      line-height: 1.2;
-      cursor: pointer;
-    }
-    .move-btn:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
-    .move-btn:disabled { opacity: 0.25; cursor: not-allowed; }
     .badge {
       font-size: 0.72rem; padding: 3px 8px; border-radius: 99px; font-weight: 600;
       background: rgba(255,255,255,0.1); color: var(--text);
@@ -352,6 +392,22 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .auto-tts-btn {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .auto-tts-btn.active {
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      border-color: var(--primary);
+    }
     .tts-status {
       font-size: 0.76rem;
       color: var(--warn);
@@ -466,9 +522,9 @@
 
 <header>
   <h1>
-    <span>Vokabeltrainer Omar Nina</span>
+    <span>Polyglot</span>
   </h1>
-  <span class="badge adv">Italienisch</span>
+  <div class="lang-switcher" id="lang-switcher"></div>
 </header>
 
 <div class="container">
@@ -479,7 +535,7 @@
     <!-- HEUTE GELERNTE KARTEN & TAGESREGLER -->
     <div class="panel">
       <h2>
-        <span>📅 Heute gelernte Karten</span>
+        <span>📅 Heute gelernte Karten (<span id="today-lang-name">Italienisch</span>)</span>
         <span id="today-total-badge" style="color:var(--primary); font-size:0.88rem;">0 Karten</span>
       </h2>
 
@@ -581,7 +637,7 @@
           <button class="seg-btn" data-val="forms" onclick="setOpt('mode','forms',this)">Formen & Verben</button>
         </div>
 
-        <div class="grammar-box">
+        <div class="grammar-box" id="noun-form-box">
           <div class="sub-label" style="margin-top:0;">
             <span>Nomen (Singular / Plural):</span>
           </div>
@@ -597,41 +653,23 @@
             <span>Verben – Darstellungsart:</span>
           </div>
           <div class="seg-group" id="verb-mode-select">
-            <button class="seg-btn active" data-val="both" onclick="setOpt('verbMode','both',this)">Infinitiv & Formen</button>
-            <button class="seg-btn" data-val="infinitive" onclick="setOpt('verbMode','infinitive',this)">Nur Infinitive</button>
-            <button class="seg-btn" data-val="tenses" onclick="setOpt('verbMode','tenses',this)">Gezielte Zeiten</button>
+            <button class="seg-btn active" data-val="both" onclick="setOpt('verbMode','both',this)">Grundform & Formen</button>
+            <button class="seg-btn" data-val="infinitive" onclick="setOpt('verbMode','infinitive',this)">Nur Grundform</button>
+            <button class="seg-btn" data-val="tenses" onclick="setOpt('verbMode','tenses',this)">Gezielte Formen</button>
           </div>
 
           <div class="sub-label">
-            <span>Zeitformen (Mehrfachauswahl):</span>
-            <span>
-              <button class="mini-link" onclick="setAllArrayOpt('tenses', ['presente','passato','imperfetto','futuro','condizionale'])">Alle</button> ·
-              <button class="mini-link" onclick="setAllArrayOpt('tenses', ['passato','imperfetto'])">Vergangenheit</button>
-            </span>
+            <span>Zeitformen / Stilebenen (Mehrfachauswahl):</span>
+            <span id="tense-quick-links"></span>
           </div>
-          <div class="chip-grid" id="tense-chips">
-            <button class="chip-btn" data-val="presente" onclick="toggleArrayOpt('tenses','presente',this)">Presente</button>
-            <button class="chip-btn" data-val="passato" onclick="toggleArrayOpt('tenses','passato',this)">Passato pross.</button>
-            <button class="chip-btn" data-val="imperfetto" onclick="toggleArrayOpt('tenses','imperfetto',this)">Imperfetto</button>
-            <button class="chip-btn" data-val="futuro" onclick="toggleArrayOpt('tenses','futuro',this)">Futuro</button>
-            <button class="chip-btn" data-val="condizionale" onclick="toggleArrayOpt('tenses','condizionale',this)">Condizionale</button>
-          </div>
+          <div class="chip-grid" id="tense-chips"></div>
 
-          <div class="sub-label">
-            <span>Personen (Mehrfachauswahl):</span>
-            <span>
-              <button class="mini-link" onclick="setAllArrayOpt('persons', [0,1,2,3,4,5])">Alle 6</button> ·
-              <button class="mini-link" onclick="setAllArrayOpt('persons', [0,1,2])">Nur Sg.</button> ·
-              <button class="mini-link" onclick="setAllArrayOpt('persons', [3,4,5])">Nur Pl.</button>
-            </span>
-          </div>
-          <div class="chip-grid" id="person-chips" style="margin-bottom:0;">
-            <button class="chip-btn" data-val="0" onclick="toggleArrayOpt('persons',0,this)">1. io</button>
-            <button class="chip-btn" data-val="1" onclick="toggleArrayOpt('persons',1,this)">2. tu</button>
-            <button class="chip-btn" data-val="2" onclick="toggleArrayOpt('persons',2,this)">3. lui/lei</button>
-            <button class="chip-btn" data-val="3" onclick="toggleArrayOpt('persons',3,this)">4. noi</button>
-            <button class="chip-btn" data-val="4" onclick="toggleArrayOpt('persons',4,this)">5. voi</button>
-            <button class="chip-btn" data-val="5" onclick="toggleArrayOpt('persons',5,this)">6. loro</button>
+          <div id="person-filter-wrap">
+            <div class="sub-label">
+              <span>Personen (Mehrfachauswahl):</span>
+              <span id="person-quick-links"></span>
+            </div>
+            <div class="chip-grid" id="person-chips" style="margin-bottom:0;"></div>
           </div>
         </div>
       </div>
@@ -639,8 +677,8 @@
       <div class="sub-label">Richtung:</div>
       <div class="seg-group" id="dir-select">
         <button class="seg-btn active" data-val="mix" onclick="setOpt('dir','mix',this)">Gemischt</button>
-        <button class="seg-btn" data-val="de-target" onclick="setOpt('dir','de-target',this)">🇩🇪 DE → IT 🇮🇹</button>
-        <button class="seg-btn" data-val="target-de" onclick="setOpt('dir','target-de',this)">🇮🇹 IT → DE 🇩🇪</button>
+        <button class="seg-btn" data-val="de-target" id="dir-btn-de-target" onclick="setOpt('dir','de-target',this)">🇩🇪 DE → IT 🇮🇹</button>
+        <button class="seg-btn" data-val="target-de" id="dir-btn-target-de" onclick="setOpt('dir','target-de',this)">🇮🇹 IT → DE 🇩🇪</button>
       </div>
 
       <button class="btn btn-primary" onclick="startSession('daily')">▶ Tagespensum starten (Neu zuerst + Wdh.)</button>
@@ -657,7 +695,8 @@
         <div class="card-top">
           <div class="audio-controls">
             <button class="tts-btn" id="tts-btn" onclick="speakCurrentDisplay()">🔊 Vorlesen</button>
-            <button class="speed-btn" id="speed-btn" onclick="toggleSpeechSpeed()">1.0×</button>
+            <button class="speed-btn" id="speed-btn" onclick="toggleSpeechSpeed()">0.75×</button>
+            <button class="auto-tts-btn active" id="auto-tts-btn" onclick="toggleAutoSpeech()">Auto: An</button>
           </div>
           <span id="card-progress">1 / 10</span>
         </div>
@@ -724,20 +763,20 @@
   <!-- VIEW 3: BATCH IMPORT & EXPORT -->
   <section id="view-import" class="view">
     <div class="panel">
-      <h2>JSON-Import (Neue Themenpakete)</h2>
+      <h2>JSON-Import (<span id="import-lang-title">Italienisch</span>)</h2>
       <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-        Füge hier das von einer KI generierte JSON-Array ein oder lade eine <code>.json</code>-Datei hoch. Duplikate innerhalb desselben Themas werden aktualisiert.
+        Füge hier ein JSON-Array oder Backup ein (unterstützt generische <code>target</code>/<code>target_sg</code>/<code>target_pl</code>-Felder sowie Sprachkürzel wie <code>it</code>, <code>es</code>, <code>ko</code>, <code>en</code>, <code>nl</code>). Duplikate innerhalb desselben Themas werden aktualisiert.
       </p>
       <input type="file" id="json-file-input" accept=".json,application/json" style="margin-bottom:10px;" onchange="handleFileUpload(event)" />
-      <textarea id="import-textarea" placeholder='[{"type":"noun","topic":"Mein Thema","de_sg":"das Buch","de_pl":"die Bücher","it_sg":"il libro","it_pl":"i libri"}]'></textarea>
+      <textarea id="import-textarea" placeholder='[{"type":"noun","topic":"Mein Thema","de_sg":"das Buch","de_pl":"die Bücher","target_sg":"el libro","target_pl":"los libros"}]'></textarea>
       <button class="btn btn-primary" style="margin-top:10px;" onclick="importJSON()">📥 Karten importieren</button>
       <div id="import-status" style="margin-top:10px; font-size:0.85rem;"></div>
     </div>
 
     <div class="panel">
-      <h2>Export & Datensicherung</h2>
+      <h2>Export & Datensicherung (<span id="export-lang-title">Italienisch</span>)</h2>
       <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">
-        Exportiere wahlweise den kompletten Stand mit Lernstand, nur die reinen Karten ohne Lernstand oder gezielt ein einzelnes Thema.
+        Exportiere wahlweise den kompletten Stand der aktiven Sprache (inkl. Lernstand), nur die reinen Karten oder gezielt ein einzelnes Thema.
       </p>
       <button class="btn btn-primary" onclick="exportBackup()">📤 Komplettes Backup (inkl. Lernstand)</button>
       <button class="btn btn-accent" onclick="exportCardsOnly()">📄 Nur Karten exportieren (ohne Lernstand)</button>
@@ -749,7 +788,7 @@
         <button class="btn btn-secondary" onclick="exportSingleTopic(true)">💾 Thema als Backup (mit Lernstand)</button>
       </div>
 
-      <button class="btn btn-secondary" style="color:#f87171;" onclick="clearAllCards()">🗑️ Alle Karten & Themen leeren</button>
+      <button class="btn btn-secondary" style="color:#f87171;" onclick="clearAllCards()">🗑️ Alle Karten & Themen dieser Sprache leeren</button>
     </div>
   </section>
 
@@ -779,7 +818,7 @@
 
     <div class="panel">
       <h2>Kartenbestand durchsuchen</h2>
-      <input type="text" id="search-input" placeholder="Deutsch, Italienisch oder Thema suchen..." oninput="renderLibrary()" style="margin-bottom:10px;" />
+      <input type="text" id="search-input" placeholder="Deutsch, Zielsprache oder Thema suchen..." oninput="renderLibrary()" style="margin-bottom:10px;" />
       <div id="library-count" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;"></div>
       <div id="library-list"></div>
     </div>
@@ -792,10 +831,10 @@
     <span class="nav-icon">📚</span>Lernen
   </button>
   <button class="nav-btn" id="nav-study" onclick="switchView('study')">
-    <span class="nav-icon">🃏</span>Karte
+    <span class="nav-icon">🃏</span>Aktuelle Karte
   </button>
   <button class="nav-btn" id="nav-import" onclick="switchView('import')">
-    <span class="nav-icon">📥</span>Import
+    <span class="nav-icon">📥</span>Import/Export
   </button>
   <button class="nav-btn" id="nav-library" onclick="switchView('library')">
     <span class="nav-icon">🔍</span>Karten
@@ -803,24 +842,166 @@
 </nav>
 
 <script>
-const STORAGE_KEY = 'vokabeltrainer_omar_nina_v10';
+const APP_STORAGE_PREFIX = 'vokabeltrainer_multilang_v1_';
+const ACTIVE_LANG_KEY = 'vokabeltrainer_active_lang_v1';
+const LEGACY_IT_KEYS = ['vokabeltrainer_omar_nina_v10', 'vokabeltrainer_omar_nina_v9'];
 const DAY_MS = 86400000;
 const MASTERY_THRESHOLD = 3;
 
-const TARGET_LANG = {
-  code: 'it',
-  name: 'Italienisch',
-  locales: ['it-IT', 'it']
+const LANGUAGES = {
+  it: {
+    code: 'it',
+    shortLabel: 'IT',
+    flag: '🇮🇹',
+    name: 'Italienisch',
+    locales: ['it-IT', 'it'],
+    hasNounPlural: true,
+    hasPersons: true,
+    persons: ['io', 'tu', 'lui/lei', 'noi', 'voi', 'loro'],
+    personPresets: [
+      { label: 'Alle 6', indices: [0, 1, 2, 3, 4, 5] },
+      { label: 'Nur Sg.', indices: [0, 1, 2] },
+      { label: 'Nur Pl.', indices: [3, 4, 5] }
+    ],
+    tenses: [
+      { key: 'presente', label: 'Presente / Präsens' },
+      { key: 'passato', label: 'Passato pross. / Vergangenheit' },
+      { key: 'imperfetto', label: 'Imperfetto' },
+      { key: 'futuro', label: 'Futuro / Zukunft' },
+      { key: 'condizionale', label: 'Condizionale' }
+    ],
+    tensePresets: [
+      { label: 'Alle', keys: ['presente', 'passato', 'imperfetto', 'futuro', 'condizionale'] },
+      { label: 'Vergangenheit', keys: ['passato', 'imperfetto'] }
+    ],
+    auxLabel: 'Hilfsverb',
+    importPlaceholder: '[{"type":"noun","topic":"Mein Thema","de_sg":"das Buch","de_pl":"die Bücher","target_sg":"il libro","target_pl":"i libri"}]',
+    conjugate: conjugateItalianVerb
+  },
+  es: {
+    code: 'es',
+    shortLabel: 'ES',
+    flag: '🇪🇸',
+    name: 'Spanisch',
+    locales: ['es-ES', 'es-MX', 'es-419', 'es'],
+    hasNounPlural: true,
+    hasPersons: true,
+    persons: ['yo', 'tú', 'él/ella/usted', 'nosotros/as', 'vosotros/as', 'ellos/ellas/ustedes'],
+    personPresets: [
+      { label: 'Alle 6', indices: [0, 1, 2, 3, 4, 5] },
+      { label: 'Ohne vosotros', indices: [0, 1, 2, 3, 5] },
+      { label: 'Nur Sg.', indices: [0, 1, 2] }
+    ],
+    tenses: [
+      { key: 'presente', label: 'Presente / Präsens' },
+      { key: 'indefinido', label: 'Pretérito indefinido' },
+      { key: 'imperfecto', label: 'Pretérito imperfecto' },
+      { key: 'perfecto', label: 'Pretérito perfecto' },
+      { key: 'futuro', label: 'Futuro simple' },
+      { key: 'condicional', label: 'Condicional simple' }
+    ],
+    tensePresets: [
+      { label: 'Alle', keys: ['presente', 'indefinido', 'imperfecto', 'perfecto', 'futuro', 'condicional'] },
+      { label: 'Vergangenheit', keys: ['indefinido', 'imperfecto', 'perfecto'] }
+    ],
+    auxLabel: 'Hinweis / Verbtyp',
+    importPlaceholder: '[{"type":"noun","topic":"Alltag","de_sg":"das Haus","de_pl":"die Häuser","target_sg":"la casa","target_pl":"las casas"},{"type":"verb","topic":"Alltag","de":"sprechen","target":"hablar"}]',
+    conjugate: conjugateSpanishVerb
+  },
+  ko: {
+    code: 'ko',
+    shortLabel: 'KO',
+    flag: '🇰🇷',
+    name: 'Koreanisch',
+    locales: ['ko-KR', 'ko'],
+    hasNounPlural: false,
+    hasPersons: false,
+    persons: ['Form'],
+    personPresets: [],
+    tenses: [
+      { key: 'present_polite', label: 'Gegenwart höflich (-아요/어요)' },
+      { key: 'present_formal', label: 'Gegenwart formell (-습니다/ㅂ니다)' },
+      { key: 'past_polite', label: 'Vergangenheit höflich (-았어요/었어요)' },
+      { key: 'future_polite', label: 'Zukunft höflich (-(으)ㄹ 거예요)' },
+      { key: 'plain', label: 'Wörterbuchform (-다)' }
+    ],
+    tensePresets: [
+      { label: 'Alle', keys: ['present_polite', 'present_formal', 'past_polite', 'future_polite', 'plain'] },
+      { label: 'Alltag (-요)', keys: ['present_polite', 'past_polite', 'future_polite'] }
+    ],
+    auxLabel: 'Umschrift / Info',
+    importPlaceholder: '[{"type":"phrase","topic":"Grundlagen","de":"Danke","target":"감사합니다","romanization":"gamsahamnida"},{"type":"verb","topic":"Grundlagen","de":"gehen","target":"가다","romanization":"gada","forms":{"present_polite":"가요","past_polite":"갔어요"}}]',
+    conjugate: conjugateKoreanVerb
+  },
+  en: {
+    code: 'en',
+    shortLabel: 'EN',
+    flag: '🇬🇧',
+    name: 'Englisch',
+    locales: ['en-GB', 'en-US', 'en'],
+    hasNounPlural: true,
+    hasPersons: true,
+    persons: ['I', 'you', 'he/she/it', 'we', 'you (pl.)', 'they'],
+    personPresets: [
+      { label: 'Alle 6', indices: [0, 1, 2, 3, 4, 5] },
+      { label: 'Nur Sg.', indices: [0, 1, 2] },
+      { label: 'Nur Pl.', indices: [3, 4, 5] }
+    ],
+    tenses: [
+      { key: 'present', label: 'Simple Present' },
+      { key: 'past', label: 'Simple Past' },
+      { key: 'perfect', label: 'Present Perfect' },
+      { key: 'future', label: 'Will-Future' },
+      { key: 'conditional', label: 'Conditional (would)' }
+    ],
+    tensePresets: [
+      { label: 'Alle', keys: ['present', 'past', 'perfect', 'future', 'conditional'] },
+      { label: 'Vergangenheit', keys: ['past', 'perfect'] }
+    ],
+    auxLabel: 'Hinweis / Verbtyp',
+    importPlaceholder: '[{"type":"noun","topic":"Alltag","de_sg":"das Buch","de_pl":"die Bücher","target_sg":"the book","target_pl":"the books"},{"type":"verb","topic":"Alltag","de":"arbeiten","target":"work"}]',
+    conjugate: conjugateEnglishVerb
+  },
+  nl: {
+    code: 'nl',
+    shortLabel: 'NL',
+    flag: '🇳🇱',
+    name: 'Niederländisch',
+    locales: ['nl-NL', 'nl-BE', 'nl'],
+    hasNounPlural: true,
+    hasPersons: true,
+    persons: ['ik', 'jij/je', 'hij/zij/het', 'wij/we', 'jullie', 'zij/ze'],
+    personPresets: [
+      { label: 'Alle 6', indices: [0, 1, 2, 3, 4, 5] },
+      { label: 'Nur Sg.', indices: [0, 1, 2] },
+      { label: 'Nur Pl.', indices: [3, 4, 5] }
+    ],
+    tenses: [
+      { key: 'present', label: 'Tegenwoordige tijd (Präsens)' },
+      { key: 'past', label: 'Verleden tijd (Imperfekt)' },
+      { key: 'perfect', label: 'Voltooid deelwoord (Perfekt)' },
+      { key: 'future', label: 'Toekomende tijd (Zukunft)' },
+      { key: 'conditional', label: 'Voorwaardelijke wijs (zou)' }
+    ],
+    tensePresets: [
+      { label: 'Alle', keys: ['present', 'past', 'perfect', 'future', 'conditional'] },
+      { label: 'Vergangenheit', keys: ['past', 'perfect'] }
+    ],
+    auxLabel: 'Hilfsverb / Info',
+    importPlaceholder: '[{"type":"noun","topic":"Alltag","de_sg":"das Haus","de_pl":"die Häuser","target_sg":"het huis","target_pl":"de huizen"},{"type":"verb","topic":"Alltag","de":"arbeiten","target":"werken"}]',
+    conjugate: conjugateDutchVerb
+  }
 };
 
-const TENSES = [
-  { key: 'presente', label: 'Presente / Präsens' },
-  { key: 'passato', label: 'Passato / Vergangenheit' },
-  { key: 'imperfetto', label: 'Imperfetto' },
-  { key: 'futuro', label: 'Futuro / Zukunft' },
-  { key: 'condizionale', label: 'Condizionale' }
-];
-const PERSONS = ['io', 'tu', 'lui/lei', 'noi', 'voi', 'loro'];
+let activeLangCode = 'it';
+
+function getLangConfig(code = activeLangCode) {
+  return LANGUAGES[code] || LANGUAGES.it;
+}
+
+function getStorageKeyForLang(code = activeLangCode) {
+  return `${APP_STORAGE_PREFIX}${code}`;
+}
 
 function emptySrs() {
   return {
@@ -849,33 +1030,39 @@ function getStartOfNextDayMs(daysAhead = 1) {
   return d.getTime();
 }
 
-function defaultOptions() {
+function defaultOptionsForLang(langCode) {
+  const lang = getLangConfig(langCode);
   return {
     stage: 'basis',
     mode: 'all',
     dir: 'mix',
     nounForm: 'both',
     verbMode: 'both',
-    tenses: ['presente', 'passato', 'imperfetto', 'futuro', 'condizionale'],
-    persons: [0, 1, 2, 3, 4, 5],
-    speechRate: 1.0
+    tenses: lang.tenses.map(t => t.key),
+    persons: lang.hasPersons ? lang.persons.map((_, idx) => idx) : [0],
+    speechRate: 0.75,
+    autoSpeech: true
   };
 }
 
-let state = {
-  language: 'it',
-  cards: [],
-  selectedTopics: [],
-  topicOrder: [],
-  newWordsPerDay: 20,
-  maxCardsPerDay: 100,
-  extraCardsChoice: 20,
-  todayKey: getTodayKey(),
-  doneCardsToday: 0,
-  newCardsToday: 0,
-  todayLog: [],
-  options: defaultOptions()
-};
+function createFreshState(langCode) {
+  return {
+    language: langCode,
+    cards: [],
+    selectedTopics: [],
+    topicOrder: [],
+    newWordsPerDay: 20,
+    maxCardsPerDay: 100,
+    extraCardsChoice: 20,
+    todayKey: getTodayKey(),
+    doneCardsToday: 0,
+    newCardsToday: 0,
+    todayLog: [],
+    options: defaultOptionsForLang(langCode)
+  };
+}
+
+let state = createFreshState('it');
 
 let session = {
   queue: [],
@@ -883,12 +1070,88 @@ let session = {
   currentEntry: null,
   answerRevealed: false,
   basisVerbOpen: false,
-  basisVerbTense: 'presente',
+  basisVerbTense: '',
   countsTowardDailyLimit: true,
   failedInSession: {}
 };
 
 let todayDrawerOpen = false;
+
+function renderLangSwitcher() {
+  const wrap = document.getElementById('lang-switcher');
+  if (!wrap) return;
+  wrap.innerHTML = Object.values(LANGUAGES).map(l => {
+    const active = l.code === activeLangCode ? 'active' : '';
+    return `<button class="lang-pill-btn ${active}" onclick="switchLanguage('${l.code}')" title="${l.name}">${l.flag} ${l.shortLabel}</button>`;
+  }).join('');
+}
+
+function switchLanguage(newCode) {
+  if (!LANGUAGES[newCode] || newCode === activeLangCode) return;
+  stopSpeech();
+  saveState();
+  activeLangCode = newCode;
+  localStorage.setItem(ACTIVE_LANG_KEY, activeLangCode);
+  session = {
+    queue: [],
+    index: 0,
+    currentEntry: null,
+    answerRevealed: false,
+    basisVerbOpen: false,
+    basisVerbTense: getLangConfig(newCode).tenses[0]?.key || '',
+    countsTowardDailyLimit: true,
+    failedInSession: {}
+  };
+  loadStateForLanguage(newCode);
+  renderLangSwitcher();
+  applyLanguageLabels();
+  renderDashboard();
+  populateExportTopicSelect();
+  if (document.getElementById('view-library').classList.contains('active')) {
+    populateTopicControls();
+    renderLibrary();
+  }
+  if (document.getElementById('view-study').classList.contains('active')) {
+    switchView('home');
+  }
+}
+
+function applyLanguageLabels() {
+  const lang = getLangConfig();
+  document.getElementById('today-lang-name').textContent = lang.name;
+  document.getElementById('import-lang-title').textContent = lang.name;
+  document.getElementById('export-lang-title').textContent = lang.name;
+  document.getElementById('import-textarea').placeholder = lang.importPlaceholder;
+  document.getElementById('search-input').placeholder = `Deutsch, ${lang.name} oder Thema suchen...`;
+
+  document.getElementById('dir-btn-de-target').textContent = `🇩🇪 DE → ${lang.shortLabel} ${lang.flag}`;
+  document.getElementById('dir-btn-target-de').textContent = `${lang.flag} ${lang.shortLabel} → DE 🇩🇪`;
+
+  document.getElementById('noun-form-box').style.display = lang.hasNounPlural ? 'block' : 'none';
+  document.getElementById('person-filter-wrap').style.display = lang.hasPersons ? 'block' : 'none';
+
+  const tenseLinksEl = document.getElementById('tense-quick-links');
+  tenseLinksEl.innerHTML = (lang.tensePresets || []).map(p =>
+    `<button class="mini-link" onclick='setAllArrayOpt("tenses", ${JSON.stringify(p.keys)})'>${p.label}</button>`
+  ).join(' · ');
+
+  const tenseChipsEl = document.getElementById('tense-chips');
+  tenseChipsEl.innerHTML = lang.tenses.map(t =>
+    `<button class="chip-btn" data-val="${t.key}" onclick="toggleArrayOpt('tenses','${t.key}',this)">${t.label.split(' / ')[0]}</button>`
+  ).join('');
+
+  if (lang.hasPersons) {
+    const personLinksEl = document.getElementById('person-quick-links');
+    personLinksEl.innerHTML = (lang.personPresets || []).map(p =>
+      `<button class="mini-link" onclick='setAllArrayOpt("persons", ${JSON.stringify(p.indices)})'>${p.label}</button>`
+    ).join(' · ');
+
+    const personChipsEl = document.getElementById('person-chips');
+    personChipsEl.innerHTML = lang.persons.map((pName, idx) =>
+      `<button class="chip-btn" data-val="${idx}" onclick="toggleArrayOpt('persons',${idx},this)">${idx + 1}. ${pName}</button>`
+    ).join('');
+  }
+}
 
 function stopSpeech() {
   if ('speechSynthesis' in window) {
@@ -899,10 +1162,20 @@ function stopSpeech() {
 }
 
 function toggleSpeechSpeed() {
-  const cur = state.options.speechRate || 1.0;
+  const cur = state.options.speechRate ?? 0.75;
   state.options.speechRate = cur >= 0.95 ? 0.75 : 1.0;
   saveState();
   syncOptionsUI();
+}
+
+function toggleAutoSpeech() {
+  const cur = state.options.autoSpeech !== undefined ? state.options.autoSpeech : true;
+  state.options.autoSpeech = !cur;
+  saveState();
+  syncOptionsUI();
+  if (state.options.autoSpeech && getActiveSpeakableText()) {
+    speakCurrentDisplay(true);
+  }
 }
 
 function isGermanVoice(voice) {
@@ -913,14 +1186,15 @@ function isGermanVoice(voice) {
 
 function pickTargetVoice() {
   if (!('speechSynthesis' in window)) return null;
+  const lang = getLangConfig();
   const allVoices = window.speechSynthesis.getVoices() || [];
   const voices = allVoices.filter(v => !isGermanVoice(v));
 
-  for (const loc of TARGET_LANG.locales) {
+  for (const loc of lang.locales) {
     const exact = voices.find(v => String(v.lang || '').toLowerCase() === loc.toLowerCase());
     if (exact) return exact;
   }
-  for (const loc of TARGET_LANG.locales) {
+  for (const loc of lang.locales) {
     const prefix = loc.split('-')[0].toLowerCase();
     const partial = voices.find(v => String(v.lang || '').toLowerCase().startsWith(prefix));
     if (partial) return partial;
@@ -945,33 +1219,38 @@ function updateTtsButtonState() {
   btn.disabled = !speakable.trim();
 }
 
-function speakCurrentDisplay() {
+function speakCurrentDisplay(isAuto = false) {
+  const lang = getLangConfig();
   const statusEl = document.getElementById('tts-status');
   const btn = document.getElementById('tts-btn');
-  statusEl.textContent = '';
+  if (!isAuto) statusEl.textContent = '';
 
   const textToSpeak = getActiveSpeakableText();
   if (!textToSpeak.trim()) {
-    statusEl.textContent = 'Aktuell wird nur Deutsch angezeigt – Vorlesen erst bei Italienisch aktiv.';
+    if (!isAuto) {
+      statusEl.textContent = `Aktuell wird nur Deutsch angezeigt – Vorlesen erst bei ${lang.name} aktiv.`;
+    }
     return;
   }
 
   if (!('speechSynthesis' in window)) {
-    statusEl.textContent = 'Sprachausgabe wird von diesem Browser nicht unterstützt.';
+    if (!isAuto) statusEl.textContent = 'Sprachausgabe wird von diesem Browser nicht unterstützt.';
     return;
   }
 
   const voice = pickTargetVoice();
   if (!voice) {
-    statusEl.textContent = 'Keine italienische Stimme auf diesem Gerät gefunden (deutsche Stimme wird blockiert).';
+    if (!isAuto) {
+      statusEl.textContent = `Keine Stimme für ${lang.name} auf diesem Gerät gefunden (deutsche Stimme wird blockiert).`;
+    }
     return;
   }
 
   stopSpeech();
   const utter = new SpeechSynthesisUtterance(textToSpeak);
-  utter.lang = voice.lang || 'it-IT';
+  utter.lang = voice.lang || lang.locales[0];
   utter.voice = voice;
-  utter.rate = state.options.speechRate || 1.0;
+  utter.rate = state.options.speechRate ?? 0.75;
 
   utter.onstart = () => {
     btn.classList.add('speaking');
@@ -982,7 +1261,7 @@ function speakCurrentDisplay() {
   };
   utter.onerror = () => {
     btn.classList.remove('speaking');
-    statusEl.textContent = 'Vorlesen für Italienisch fehlgeschlagen.';
+    if (!isAuto) statusEl.textContent = `Vorlesen für ${lang.name} fehlgeschlagen.`;
   };
 
   window.speechSynthesis.speak(utter);
@@ -994,14 +1273,32 @@ if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged
   };
 }
 
-function getTargetText(item, fieldKey) {
+function getTargetText(item, fieldKey = 'base', langCode = activeLangCode) {
+  const code = langCode || activeLangCode;
   if (fieldKey === 'sg') {
-    return item.it_sg || item.target_sg || '';
+    return item.target_sg || item[`${code}_sg`] || item.it_sg || item.es_sg || item.ko_sg || item.en_sg || item.nl_sg || item.target || item[code] || '';
   }
   if (fieldKey === 'pl') {
-    return item.it_pl || item.target_pl || '';
+    return item.target_pl || item[`${code}_pl`] || item.it_pl || item.es_pl || item.ko_pl || item.en_pl || item.nl_pl || '';
   }
-  return item.it || item.target || '';
+  return item.target || item[code] || item.it || item.es || item.ko || item.en || item.nl || item.target_sg || item[`${code}_sg`] || '';
+}
+
+function normalizeImportedCard(rawItem, langCode = activeLangCode) {
+  const item = { ...rawItem };
+  const base = getTargetText(item, 'base', langCode);
+  const sg = getTargetText(item, 'sg', langCode);
+  const pl = getTargetText(item, 'pl', langCode);
+
+  if (item.type === 'noun') {
+    if (!item.target_sg && sg) item.target_sg = sg;
+    if (!item.target_pl && pl) item.target_pl = pl;
+    if (!item.target && (sg || base)) item.target = sg || base;
+  } else {
+    if (!item.target && base) item.target = base;
+  }
+  item.lang = langCode;
+  return item;
 }
 
 function ensureDirectionSrs(card) {
@@ -1052,12 +1349,12 @@ function isCardAdvancedReady(card) {
 
 function getWordSignature(item) {
   const targetPart = item.type === 'noun' ? getTargetText(item, 'sg') : getTargetText(item, 'base');
-  const dePart = item.type === 'noun' ? (item.de_sg || '') : (item.de || '');
+  const dePart = item.type === 'noun' ? (item.de_sg || item.de || '') : (item.de || item.de_sg || '');
   return `${item.type || 'phrase'}|${targetPart.toLowerCase().trim()}|${dePart.toLowerCase().trim()}`;
 }
 
 function makeId(item) {
-  return `${(item.topic || '').toLowerCase().trim()}::${getWordSignature(item)}`;
+  return `${activeLangCode}::${(item.topic || '').toLowerCase().trim()}::${getWordSignature(item)}`;
 }
 
 function getOrderedTopics() {
@@ -1070,18 +1367,112 @@ function getOrderedTopics() {
   return merged;
 }
 
-function moveTopic(topic, delta, event) {
-  if (event) event.stopPropagation();
+let draggedTopicName = null;
+let touchDragTopic = null;
+
+function reorderTopicToTarget(sourceTopic, targetTopic, insertAfter = false) {
+  if (!sourceTopic || !targetTopic || sourceTopic === targetTopic) return;
   const ordered = getOrderedTopics();
-  const idx = ordered.indexOf(topic);
-  if (idx < 0) return;
-  const targetIdx = idx + delta;
-  if (targetIdx < 0 || targetIdx >= ordered.length) return;
-  const [moved] = ordered.splice(idx, 1);
-  ordered.splice(targetIdx, 0, moved);
+  const fromIdx = ordered.indexOf(sourceTopic);
+  if (fromIdx < 0) return;
+  ordered.splice(fromIdx, 1);
+  let toIdx = ordered.indexOf(targetTopic);
+  if (toIdx < 0) return;
+  if (insertAfter) toIdx += 1;
+  ordered.splice(toIdx, 0, sourceTopic);
   state.topicOrder = ordered;
   saveState();
   renderDashboard();
+}
+
+function handleTopicDragStart(e, topic) {
+  draggedTopicName = topic;
+  e.currentTarget.classList.add('dragging');
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', topic);
+  }
+}
+
+function handleTopicDragOver(e) {
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+  const item = e.currentTarget;
+  if (!draggedTopicName || item.dataset.topic === draggedTopicName) return;
+  const rect = item.getBoundingClientRect();
+  const isAfter = (e.clientY - rect.top) > rect.height / 2;
+  item.classList.toggle('drag-over-bottom', isAfter);
+  item.classList.toggle('drag-over-top', !isAfter);
+}
+
+function handleTopicDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over-top', 'drag-over-bottom');
+}
+
+function handleTopicDrop(e, targetTopic) {
+  e.preventDefault();
+  const item = e.currentTarget;
+  const rect = item.getBoundingClientRect();
+  const isAfter = (e.clientY - rect.top) > rect.height / 2;
+  item.classList.remove('drag-over-top', 'drag-over-bottom');
+  const src = draggedTopicName || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+  draggedTopicName = null;
+  if (src && src !== targetTopic) {
+    reorderTopicToTarget(src, targetTopic, isAfter);
+  }
+}
+
+function handleTopicDragEnd(e) {
+  draggedTopicName = null;
+  document.querySelectorAll('.topic-item').forEach(el => {
+    el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+  });
+}
+
+function handleTopicTouchStart(e, topic) {
+  e.stopPropagation();
+  touchDragTopic = topic;
+  const item = e.currentTarget.closest('.topic-item');
+  if (item) item.classList.add('dragging');
+}
+
+function handleTopicTouchMove(e) {
+  if (!touchDragTopic) return;
+  e.preventDefault();
+  const touch = e.touches[0];
+  document.querySelectorAll('.topic-item').forEach(el => {
+    el.classList.remove('drag-over-top', 'drag-over-bottom');
+  });
+  const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+  const targetItem = elUnder ? elUnder.closest('.topic-item') : null;
+  if (targetItem && targetItem.dataset.topic !== touchDragTopic) {
+    const rect = targetItem.getBoundingClientRect();
+    const isAfter = (touch.clientY - rect.top) > rect.height / 2;
+    targetItem.classList.toggle('drag-over-bottom', isAfter);
+    targetItem.classList.toggle('drag-over-top', !isAfter);
+  }
+}
+
+function handleTopicTouchEnd(e) {
+  if (!touchDragTopic) return;
+  const src = touchDragTopic;
+  touchDragTopic = null;
+  const touch = e.changedTouches[0];
+  const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+  const targetItem = elUnder ? elUnder.closest('.topic-item') : null;
+  let targetTopic = null;
+  let isAfter = false;
+  if (targetItem && targetItem.dataset.topic !== src) {
+    targetTopic = targetItem.dataset.topic;
+    const rect = targetItem.getBoundingClientRect();
+    isAfter = (touch.clientY - rect.top) > rect.height / 2;
+  }
+  document.querySelectorAll('.topic-item').forEach(el => {
+    el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+  });
+  if (targetTopic) {
+    reorderTopicToTarget(src, targetTopic, isAfter);
+  }
 }
 
 function resetDayIfNeeded() {
@@ -1094,19 +1485,41 @@ function resetDayIfNeeded() {
   }
 }
 
-function loadState() {
-  const raw = localStorage.getItem(STORAGE_KEY);
+function migrateLegacyItalianIfNeeded() {
+  const newItKey = getStorageKeyForLang('it');
+  if (localStorage.getItem(newItKey)) return;
+  for (const oldKey of LEGACY_IT_KEYS) {
+    const rawOld = localStorage.getItem(oldKey);
+    if (rawOld) {
+      localStorage.setItem(newItKey, rawOld);
+      break;
+    }
+  }
+}
+
+function loadStateForLanguage(langCode) {
+  const key = getStorageKeyForLang(langCode);
+  const raw = localStorage.getItem(key);
+  const defaults = createFreshState(langCode);
+  const defaultOpts = defaultOptionsForLang(langCode);
+
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
       const loadedDir = parsed.options && parsed.options.dir
         ? (parsed.options.dir === 'de-it' ? 'de-target' : parsed.options.dir === 'it-de' ? 'target-de' : parsed.options.dir)
         : 'mix';
+
+      const validTenses = getLangConfig(langCode).tenses.map(t => t.key);
+      const parsedTenses = Array.isArray(parsed.options?.tenses)
+        ? parsed.options.tenses.filter(k => validTenses.includes(k))
+        : [];
+
       state = {
-        ...state,
+        ...defaults,
         ...parsed,
-        language: 'it',
-        cards: Array.isArray(parsed.cards) ? parsed.cards : [],
+        language: langCode,
+        cards: Array.isArray(parsed.cards) ? parsed.cards.map(c => normalizeImportedCard(c, langCode)) : [],
         selectedTopics: Array.isArray(parsed.selectedTopics) ? parsed.selectedTopics : [],
         topicOrder: Array.isArray(parsed.topicOrder) ? parsed.topicOrder : [],
         newWordsPerDay: typeof parsed.newWordsPerDay === 'number' ? parsed.newWordsPerDay : 20,
@@ -1116,30 +1529,47 @@ function loadState() {
         newCardsToday: typeof parsed.newCardsToday === 'number' ? parsed.newCardsToday : 0,
         todayLog: Array.isArray(parsed.todayLog) ? parsed.todayLog : [],
         options: {
-          ...defaultOptions(),
+          ...defaultOpts,
           ...(parsed.options || {}),
-          dir: loadedDir
+          dir: loadedDir,
+          tenses: parsedTenses.length > 0 ? parsedTenses : defaultOpts.tenses
         }
       };
-      state.cards.forEach(ensureDirectionSrs);
+      state.cards.forEach(c => {
+        ensureDirectionSrs(c);
+        c.id = makeId(c);
+      });
       getOrderedTopics();
       resetDayIfNeeded();
+      saveState();
       syncOptionsUI();
       return;
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   }
-  state.cards = [];
-  state.selectedTopics = [];
-  state.topicOrder = [];
+
+  state = defaults;
   saveState();
   syncOptionsUI();
 }
 
+function initApp() {
+  migrateLegacyItalianIfNeeded();
+  const savedLang = localStorage.getItem(ACTIVE_LANG_KEY);
+  activeLangCode = (savedLang && LANGUAGES[savedLang]) ? savedLang : 'it';
+  renderLangSwitcher();
+  applyLanguageLabels();
+  loadStateForLanguage(activeLangCode);
+  renderDashboard();
+}
+
 function createCardRecord(item) {
   const now = Date.now();
+  const normalized = normalizeImportedCard(item, activeLangCode);
   return {
-    ...item,
-    id: makeId(item),
+    ...normalized,
+    id: makeId(normalized),
     dirSrs: {
       'de-target': { ...emptySrs(), due: now },
       'target-de': { ...emptySrs(), due: now }
@@ -1148,7 +1578,7 @@ function createCardRecord(item) {
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem(getStorageKeyForLang(activeLangCode), JSON.stringify(state));
 }
 
 function syncExtraUi() {
@@ -1177,8 +1607,15 @@ function setExtraCount(num, btn) {
 }
 
 function syncOptionsUI() {
-  const rate = state.options.speechRate || 1.0;
+  const lang = getLangConfig();
+  const rate = state.options.speechRate ?? 0.75;
   document.getElementById('speed-btn').textContent = rate < 0.95 ? '0.75×' : '1.0×';
+  const autoSpeech = state.options.autoSpeech !== undefined ? state.options.autoSpeech : true;
+  const autoBtn = document.getElementById('auto-tts-btn');
+  if (autoBtn) {
+    autoBtn.textContent = autoSpeech ? 'Auto: An' : 'Auto: Aus';
+    autoBtn.classList.toggle('active', autoSpeech);
+  }
 
   const nw = state.newWordsPerDay ?? 20;
   const mc = state.maxCardsPerDay ?? 100;
@@ -1218,8 +1655,8 @@ function syncOptionsUI() {
   document.getElementById('adv-settings-wrap').style.display = isAdv ? 'block' : 'none';
   const advCount = new Set(state.cards.filter(isCardAdvancedReady).map(getWordSignature)).size;
   document.getElementById('stage-hint').innerHTML = isAdv
-    ? `<strong>Fortgeschritten:</strong> Ideal für Wörter, die du im Basis-Modus bereits ${MASTERY_THRESHOLD}× gemeistert hast (aktuell <strong>${advCount}</strong> Wörter bereit – freies Üben ist jederzeit möglich).`
-    : `<strong>Basis-Modus:</strong> Erst Infinitive & Nomen im Singular einprägen. Bei Verben kannst du nach der Antwort optional Formen & Zeitformen einblenden.`;
+    ? `<strong>Fortgeschritten (${lang.name}):</strong> Ideal für Wörter, die du im Basis-Modus bereits ${MASTERY_THRESHOLD}× gemeistert hast (aktuell <strong>${advCount}</strong> Wörter bereit – freies Üben ist jederzeit möglich).`
+    : `<strong>Basis-Modus (${lang.name}):</strong> Erst Grundformen & Nomen einprägen. Bei Verben kannst du nach der Antwort optional hinterlegte Formen & Zeitformen einblenden.`;
 }
 
 function updateNewWordsLimit(val) {
@@ -1264,7 +1701,10 @@ function formatTodaySequence(history) {
 }
 
 function getDirectionFlagBadge(dir) {
-  return dir === 'target-de' ? '🇮🇹 IT → DE 🇩🇪' : '🇩🇪 DE → IT 🇮🇹';
+  const lang = getLangConfig();
+  return dir === 'target-de'
+    ? `${lang.flag} ${lang.shortLabel} → DE 🇩🇪`
+    : `🇩🇪 DE → ${lang.shortLabel} ${lang.flag}`;
 }
 
 function renderTodayPanel() {
@@ -1325,13 +1765,24 @@ function renderTodayPanel() {
   }).join('');
 }
 
-function conjugateVerb(card, tenseKey) {
-  const irr = card.irregular || {};
-  if (irr[tenseKey] && Array.isArray(irr[tenseKey]) && irr[tenseKey].length === 6) {
-    return irr[tenseKey];
+/* --- SPRACHSPEZIFISCHE KONJUGATION / FORMEN --- */
+function getExplicitForms(card, tenseKey, expectedLen) {
+  const sources = [card.forms, card.irregular, card.conjugations];
+  for (const src of sources) {
+    if (!src || !src[tenseKey]) continue;
+    const val = src[tenseKey];
+    if (Array.isArray(val) && val.length >= expectedLen) return val.slice(0, expectedLen);
+    if (typeof val === 'string') return [val];
   }
+  return null;
+}
 
-  const inf = getTargetText(card, 'base').trim().toLowerCase();
+function conjugateItalianVerb(card, tenseKey) {
+  const explicit = getExplicitForms(card, tenseKey, 6);
+  if (explicit && explicit.length === 6) return explicit;
+
+  const irr = card.irregular || {};
+  const inf = getTargetText(card, 'base', 'it').trim().toLowerCase();
   const stem = inf.slice(0, -3);
   const ending = inf.slice(-3);
   const grp = card.group || ending;
@@ -1395,6 +1846,182 @@ function conjugateVerb(card, tenseKey) {
   return ['—', '—', '—', '—', '—', '—'];
 }
 
+function conjugateSpanishVerb(card, tenseKey) {
+  const explicit = getExplicitForms(card, tenseKey, 6);
+  if (explicit && explicit.length === 6) return explicit;
+
+  const irr = card.irregular || {};
+  const inf = getTargetText(card, 'base', 'es').trim().toLowerCase();
+  const ending = inf.slice(-2);
+  const stem = inf.slice(0, -2);
+  const isRegularEnding = ['ar', 'er', 'ir'].includes(ending);
+
+  if (!isRegularEnding) {
+    return ['—', '—', '—', '—', '—', '—'];
+  }
+
+  if (tenseKey === 'presente') {
+    if (ending === 'ar') return [stem + 'o', stem + 'as', stem + 'a', stem + 'amos', stem + 'áis', stem + 'an'];
+    if (ending === 'er') return [stem + 'o', stem + 'es', stem + 'e', stem + 'emos', stem + 'éis', stem + 'en'];
+    return [stem + 'o', stem + 'es', stem + 'e', stem + 'imos', stem + 'ís', stem + 'en'];
+  }
+
+  if (tenseKey === 'indefinido') {
+    if (ending === 'ar') return [stem + 'é', stem + 'aste', stem + 'ó', stem + 'amos', stem + 'asteis', stem + 'aron'];
+    return [stem + 'í', stem + 'iste', stem + 'ió', stem + 'imos', stem + 'isteis', stem + 'ieron'];
+  }
+
+  if (tenseKey === 'imperfecto') {
+    if (ending === 'ar') return [stem + 'aba', stem + 'abas', stem + 'aba', stem + 'ábamos', stem + 'abais', stem + 'aban'];
+    return [stem + 'ía', stem + 'ías', stem + 'ía', stem + 'íamos', stem + 'íais', stem + 'ían'];
+  }
+
+  if (tenseKey === 'perfecto') {
+    const part = irr.participio || (ending === 'ar' ? stem + 'ado' : stem + 'ido');
+    const haber = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
+    return haber.map(h => `${h} ${part}`);
+  }
+
+  if (tenseKey === 'futuro') {
+    return [inf + 'é', inf + 'ás', inf + 'á', inf + 'emos', inf + 'éis', inf + 'án'];
+  }
+
+  if (tenseKey === 'condicional') {
+    return [inf + 'ía', inf + 'ías', inf + 'ía', inf + 'íamos', inf + 'íais', inf + 'ían'];
+  }
+
+  return ['—', '—', '—', '—', '—', '—'];
+}
+
+function conjugateKoreanVerb(card, tenseKey) {
+  const explicit = getExplicitForms(card, tenseKey, 1);
+  if (explicit && explicit.length >= 1) return [explicit[0]];
+  const base = getTargetText(card, 'base', 'ko').trim();
+  if (tenseKey === 'plain') return [base || '—'];
+  return ['—'];
+}
+
+function conjugateEnglishVerb(card, tenseKey) {
+  const explicit = getExplicitForms(card, tenseKey, 6);
+  if (explicit && explicit.length === 6) return explicit;
+
+  const irr = card.irregular || {};
+  let inf = getTargetText(card, 'base', 'en').trim().toLowerCase();
+  if (inf.startsWith('to ')) inf = inf.slice(3).trim();
+  if (!inf) return ['—', '—', '—', '—', '—', '—'];
+
+  if (tenseKey === 'present') {
+    if (inf === 'be') return ['am', 'are', 'is', 'are', 'are', 'are'];
+    if (inf === 'have') return ['have', 'have', 'has', 'have', 'have', 'have'];
+    let third = inf + 's';
+    if (/(s|sh|ch|x|z|o)$/.test(inf)) third = inf + 'es';
+    else if (/[^aeiou]y$/.test(inf)) third = inf.slice(0, -1) + 'ies';
+    return [inf, inf, third, inf, inf, inf];
+  }
+
+  if (tenseKey === 'past') {
+    if (inf === 'be') return ['was', 'were', 'was', 'were', 'were', 'were'];
+    let pastForm = irr.past || irr.simple_past;
+    if (!pastForm) {
+      if (inf.endsWith('e')) pastForm = inf + 'd';
+      else if (/[^aeiou]y$/.test(inf)) pastForm = inf.slice(0, -1) + 'ied';
+      else pastForm = inf + 'ed';
+    }
+    return [pastForm, pastForm, pastForm, pastForm, pastForm, pastForm];
+  }
+
+  if (tenseKey === 'perfect') {
+    let part = irr.participio || irr.participle || irr.past_participle;
+    if (!part) {
+      if (inf === 'be') part = 'been';
+      else if (inf === 'have') part = 'had';
+      else if (inf.endsWith('e')) part = inf + 'd';
+      else if (/[^aeiou]y$/.test(inf)) part = inf.slice(0, -1) + 'ied';
+      else part = inf + 'ed';
+    }
+    return [`have ${part}`, `have ${part}`, `has ${part}`, `have ${part}`, `have ${part}`, `have ${part}`];
+  }
+
+  if (tenseKey === 'future') {
+    return [`will ${inf}`, `will ${inf}`, `will ${inf}`, `will ${inf}`, `will ${inf}`, `will ${inf}`];
+  }
+
+  if (tenseKey === 'conditional') {
+    return [`would ${inf}`, `would ${inf}`, `would ${inf}`, `would ${inf}`, `would ${inf}`, `would ${inf}`];
+  }
+
+  return ['—', '—', '—', '—', '—', '—'];
+}
+
+function conjugateDutchVerb(card, tenseKey) {
+  const explicit = getExplicitForms(card, tenseKey, 6);
+  if (explicit && explicit.length === 6) return explicit;
+
+  const irr = card.irregular || {};
+  const inf = getTargetText(card, 'base', 'nl').trim().toLowerCase();
+  if (!inf) return ['—', '—', '—', '—', '—', '—'];
+
+  let stem = inf.endsWith('en') ? inf.slice(0, -2) : (inf.endsWith('n') ? inf.slice(0, -1) : inf);
+  if (stem.endsWith('v')) stem = stem.slice(0, -1) + 'f';
+  if (stem.endsWith('z')) stem = stem.slice(0, -1) + 's';
+  if (stem.length >= 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+    stem = stem.slice(0, -1);
+  }
+
+  if (tenseKey === 'present') {
+    if (inf === 'zijn') return ['ben', 'bent', 'is', 'zijn', 'zijn', 'zijn'];
+    if (inf === 'hebben') return ['heb', 'hebt', 'heeft', 'hebben', 'hebben', 'hebben'];
+    const tForm = stem.endsWith('t') ? stem : stem + 't';
+    return [stem, tForm, tForm, inf, inf, inf];
+  }
+
+  if (tenseKey === 'past') {
+    if (inf === 'zijn') return ['was', 'was', 'was', 'waren', 'waren', 'waren'];
+    if (inf === 'hebben') return ['had', 'had', 'had', 'hadden', 'hadden', 'hadden'];
+    const kofschip = ['t', 'k', 'f', 's', 'c', 'h', 'p'];
+    const lastChar = stem.slice(-1);
+    const sgEnd = kofschip.includes(lastChar) ? 'te' : 'de';
+    const plEnd = kofschip.includes(lastChar) ? 'ten' : 'den';
+    const pastSg = irr.past_sg || (stem + sgEnd);
+    const pastPl = irr.past_pl || (stem + plEnd);
+    return [pastSg, pastSg, pastSg, pastPl, pastPl, pastPl];
+  }
+
+  if (tenseKey === 'perfect') {
+    const aux = card.aux === 'zijn' ? 'zijn' : 'hebben';
+    const auxForms = aux === 'zijn'
+      ? ['ben', 'bent', 'is', 'zijn', 'zijn', 'zijn']
+      : ['heb', 'hebt', 'heeft', 'hebben', 'hebben', 'hebben'];
+    let part = irr.participio || irr.participle;
+    if (!part) {
+      if (inf === 'zijn') part = 'geweest';
+      else if (inf === 'hebben') part = 'gehad';
+      else {
+        const kofschip = ['t', 'k', 'f', 's', 'c', 'h', 'p'];
+        const end = kofschip.includes(stem.slice(-1)) ? 't' : 'd';
+        const prefix = /^(be|er|ge|her|ont|ver)/.test(inf) ? '' : 'ge';
+        part = `${prefix}${stem}${end}`;
+      }
+    }
+    return auxForms.map(a => `${a} ${part}`);
+  }
+
+  if (tenseKey === 'future') {
+    return [`zal ${inf}`, `zult ${inf}`, `zal ${inf}`, `zullen ${inf}`, `zullen ${inf}`, `zullen ${inf}`];
+  }
+
+  if (tenseKey === 'conditional') {
+    return [`zou ${inf}`, `zou ${inf}`, `zou ${inf}`, `zouden ${inf}`, `zouden ${inf}`, `zouden ${inf}`];
+  }
+
+  return ['—', '—', '—', '—', '—', '—'];
+}
+
+function conjugateVerbForActiveLang(card, tenseKey) {
+  const lang = getLangConfig();
+  return lang.conjugate(card, tenseKey);
+}
+
 function shuffleArray(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -1430,7 +2057,7 @@ function renderDashboard() {
   listEl.innerHTML = '';
 
   if (topics.length === 0) {
-    listEl.innerHTML = '<div class="empty-state">Noch keine Themen vorhanden. Importiere unten im Reiter <strong>Import</strong> deine eigenen JSON-Pakete.</div>';
+    listEl.innerHTML = `<div class="empty-state">Noch keine Themen für <strong>${getLangConfig().name}</strong> vorhanden. Importiere unten im Reiter <strong>Import</strong> deine eigenen JSON-Pakete.</div>`;
     document.getElementById('neglected-alert').style.display = 'none';
     return;
   }
@@ -1455,11 +2082,18 @@ function renderDashboard() {
     const isSelected = state.selectedTopics.includes(topic);
     const div = document.createElement('div');
     div.className = `topic-item ${isSelected ? 'selected' : ''}`;
+    div.dataset.topic = topic;
+    div.draggable = true;
     div.onclick = () => toggleTopic(topic);
+    div.ondragstart = (e) => handleTopicDragStart(e, topic);
+    div.ondragover = (e) => handleTopicDragOver(e);
+    div.ondragleave = (e) => handleTopicDragLeave(e);
+    div.ondrop = (e) => handleTopicDrop(e, topic);
+    div.ondragend = (e) => handleTopicDragEnd(e);
 
     const lastText = daysAgo === null ? 'Noch nie gelernt' : daysAgo === 0 ? 'Heute geübt' : `Vor ${daysAgo} Tag(en)`;
-    const safeTopicAttr = topic.replace(/'/g, '&#39;');
     div.innerHTML = `
+      <div class="drag-handle" title="Ziehen zum Verschieben" onclick="event.stopPropagation()">⋮⋮</div>
       <div class="topic-info">
         <span class="topic-title">${isSelected ? '✅' : '⬜'} ${topic}</span>
         <span class="topic-meta">${tCards.length} Vokabeln · ${tAdv} fortgeschritten · ${lastText}</span>
@@ -1468,12 +2102,14 @@ function renderDashboard() {
         ${tAdv > 0 ? `<span class="badge adv">${tAdv}🚀</span>` : ''}
         ${isNeglected ? '<span class="badge neglected">Fällig</span>' : ''}
         ${tDue > 0 ? `<span class="badge due">${tDue}</span>` : ''}
-        <div class="move-btns" onclick="event.stopPropagation()">
-          <button class="move-btn" title="Nach oben" ${tIdx === 0 ? 'disabled' : ''} onclick="moveTopic('${safeTopicAttr}', -1, event)">↑</button>
-          <button class="move-btn" title="Nach unten" ${tIdx === topics.length - 1 ? 'disabled' : ''} onclick="moveTopic('${safeTopicAttr}', 1, event)">↓</button>
-        </div>
       </div>
     `;
+    const handle = div.querySelector('.drag-handle');
+    if (handle) {
+      handle.addEventListener('touchstart', (e) => handleTopicTouchStart(e, topic), { passive: true });
+      handle.addEventListener('touchmove', handleTopicTouchMove, { passive: false });
+      handle.addEventListener('touchend', handleTopicTouchEnd);
+    }
     listEl.appendChild(div);
   });
 
@@ -1553,7 +2189,7 @@ function startSession(filterMode, customQuota = null) {
   resetDayIfNeeded();
 
   if (state.cards.length === 0) {
-    alert('Noch keine Karten vorhanden. Importiere zuerst Karten unter „Import“.');
+    alert(`Noch keine Karten für ${getLangConfig().name} vorhanden. Importiere zuerst Karten unter „Import/Export“.`);
     return;
   }
 
@@ -1656,7 +2292,6 @@ function startSession(filterMode, customQuota = null) {
       }
     });
 
-    // Option A: Neuere Wiederholungen (zuletzt erst kürzlich gelernt) haben höhere Priorität
     dueReviews.sort((a, b) => {
       if (b.lastReviewed !== a.lastReviewed) {
         return b.lastReviewed - a.lastReviewed;
@@ -1690,7 +2325,6 @@ function startSession(filterMode, customQuota = null) {
     const remainingSlotsForReviews = Math.max(0, remainingTotalCap - orderedNew.length);
     const orderedReviews = dueReviews.slice(0, remainingSlotsForReviews);
 
-    // Neue Karten immer zuerst, danach Wiederholungen nach Frische
     items = [...orderedNew, ...orderedReviews];
   } else if (filterMode === 'extra') {
     const quota = Math.max(1, customQuota || 20);
@@ -1754,110 +2388,138 @@ function startSession(filterMode, customQuota = null) {
   renderCard();
 }
 
+function getCardAuxSubtext(card) {
+  const lang = getLangConfig();
+  const parts = [];
+  if (card.romanization) parts.push(`Umschrift: ${card.romanization}`);
+  if (card.aux) parts.push(`${lang.auxLabel}: ${card.aux}`);
+  return parts.join(' · ');
+}
+
 function buildCardContent(card, dir) {
+  const lang = getLangConfig();
   const stage = state.options.stage || 'basis';
-  const langLabel = TARGET_LANG.name;
+  const langLabel = lang.name;
   const s = getDirSrs(card, dir);
-  const dirLabel = dir === 'de-target' ? 'DE → IT' : 'IT → DE';
+  const dirLabel = dir === 'de-target' ? `DE → ${lang.shortLabel}` : `${lang.shortLabel} → DE`;
   const progressInfo = `${dirLabel} · Basis: ${Math.min(MASTERY_THRESHOLD, s.goodReps || 0)}/${MASTERY_THRESHOLD}`;
 
   const targetSg = getTargetText(card, 'sg');
   const targetPl = getTargetText(card, 'pl');
   const targetBase = getTargetText(card, 'base');
+  const deSg = card.de_sg || card.de || '';
+  const dePl = card.de_pl || '';
+  const deBase = card.de || card.de_sg || '';
+  const auxSub = getCardAuxSubtext(card);
 
   if (stage === 'basis') {
     if (card.type === 'noun') {
       return dir === 'de-target'
-        ? { dir, frontIsTarget: false, targetText: targetSg, tag: `Basis · Nomen (${langLabel})`, front: card.de_sg, frontSub: progressInfo, backMain: targetSg, backSub: card.de_sg, conjHtml: '', note: card.note || '' }
-        : { dir, frontIsTarget: true, targetText: targetSg, tag: `Basis · Nomen (${langLabel})`, front: targetSg, frontSub: progressInfo, backMain: card.de_sg, backSub: targetSg, conjHtml: '', note: card.note || '' };
+        ? { dir, frontIsTarget: false, targetText: targetSg, tag: `Basis · Nomen (${langLabel})`, front: deSg, frontSub: progressInfo, backMain: targetSg, backSub: [deSg, auxSub].filter(Boolean).join(' · '), conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetSg, tag: `Basis · Nomen (${langLabel})`, front: targetSg, frontSub: progressInfo, backMain: deSg, backSub: [targetSg, auxSub].filter(Boolean).join(' · '), conjHtml: '', note: card.note || '' };
     }
     if (card.type === 'verb') {
       return dir === 'de-target'
-        ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Basis · Verb (${langLabel})`, front: card.de, frontSub: progressInfo, backMain: targetBase, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: '', note: card.note || '' }
-        : { dir, frontIsTarget: true, targetText: targetBase, tag: `Basis · Verb (${langLabel})`, front: targetBase, frontSub: progressInfo, backMain: card.de, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: '', note: card.note || '' };
+        ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Basis · Verb (${langLabel})`, front: deBase, frontSub: progressInfo, backMain: targetBase, backSub: auxSub, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetBase, tag: `Basis · Verb (${langLabel})`, front: targetBase, frontSub: progressInfo, backMain: deBase, backSub: auxSub, conjHtml: '', note: card.note || '' };
     }
     return dir === 'de-target'
-      ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Basis · Vokabel (${langLabel})`, front: card.de, frontSub: progressInfo, backMain: targetBase, backSub: '', conjHtml: '', note: card.note || '' }
-      : { dir, frontIsTarget: true, targetText: targetBase, tag: `Basis · Vokabel (${langLabel})`, front: targetBase, frontSub: progressInfo, backMain: card.de, backSub: '', conjHtml: '', note: card.note || '' };
+      ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Basis · Vokabel (${langLabel})`, front: deBase, frontSub: progressInfo, backMain: targetBase, backSub: auxSub, conjHtml: '', note: card.note || '' }
+      : { dir, frontIsTarget: true, targetText: targetBase, tag: `Basis · Vokabel (${langLabel})`, front: targetBase, frontSub: progressInfo, backMain: deBase, backSub: auxSub, conjHtml: '', note: card.note || '' };
   }
 
   const mode = state.options.mode;
 
   if (card.type === 'noun') {
-    const nf = state.options.nounForm || 'both';
-    if (nf === 'sg') {
+    const nf = lang.hasNounPlural ? (state.options.nounForm || 'both') : 'sg';
+    if (nf === 'sg' || !targetPl) {
       return dir === 'de-target'
-        ? { dir, frontIsTarget: false, targetText: targetSg, tag: `Fortgeschritten · Singular (${dirLabel})`, front: card.de_sg, frontSub: 'Nenne den Singular', backMain: targetSg, backSub: card.de_sg, conjHtml: '', note: card.note || '' }
-        : { dir, frontIsTarget: true, targetText: targetSg, tag: `Fortgeschritten · Singular (${dirLabel})`, front: targetSg, frontSub: 'Übersetze den Singular', backMain: card.de_sg, backSub: targetSg, conjHtml: '', note: card.note || '' };
+        ? { dir, frontIsTarget: false, targetText: targetSg, tag: `Fortgeschritten · Nomen (${dirLabel})`, front: deSg, frontSub: lang.hasNounPlural ? 'Nenne den Singular' : '', backMain: targetSg, backSub: [deSg, auxSub].filter(Boolean).join(' · '), conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetSg, tag: `Fortgeschritten · Nomen (${dirLabel})`, front: targetSg, frontSub: '', backMain: deSg, backSub: [targetSg, auxSub].filter(Boolean).join(' · '), conjHtml: '', note: card.note || '' };
     }
     if (nf === 'pl') {
       return dir === 'de-target'
-        ? { dir, frontIsTarget: false, targetText: targetPl || targetSg, tag: `Fortgeschritten · Plural (${dirLabel})`, front: card.de_pl, frontSub: 'Nenne den Plural', backMain: targetPl, backSub: card.de_pl, conjHtml: '', note: card.note || '' }
-        : { dir, frontIsTarget: true, targetText: targetPl || targetSg, tag: `Fortgeschritten · Plural (${dirLabel})`, front: targetPl, frontSub: 'Übersetze den Plural', backMain: card.de_pl, backSub: card.de_pl, conjHtml: '', note: card.note || '' };
+        ? { dir, frontIsTarget: false, targetText: targetPl || targetSg, tag: `Fortgeschritten · Plural (${dirLabel})`, front: dePl || deSg, frontSub: 'Nenne den Plural', backMain: targetPl, backSub: dePl, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: targetPl || targetSg, tag: `Fortgeschritten · Plural (${dirLabel})`, front: targetPl, frontSub: 'Übersetze den Plural', backMain: dePl || deSg, backSub: targetPl, conjHtml: '', note: card.note || '' };
     }
 
     const askForms = mode === 'forms' || (mode === 'all' && Math.random() < 0.7);
-    if (askForms) {
+    if (askForms && targetPl && dePl) {
       const bothTarget = `${targetSg} / ${targetPl}`;
       return dir === 'de-target'
-        ? { dir, frontIsTarget: false, targetText: bothTarget, tag: `Fortgeschritten · Sg. & Pl. (${dirLabel})`, front: `${card.de_sg} / ${card.de_pl}`, frontSub: 'Nenne Singular & Plural', backMain: bothTarget, backSub: `${card.de_sg} / ${card.de_pl}`, conjHtml: '', note: card.note || '' }
-        : { dir, frontIsTarget: true, targetText: bothTarget, tag: `Fortgeschritten · Sg. & Pl. (${dirLabel})`, front: bothTarget, frontSub: 'Übersetze Singular & Plural', backMain: `${card.de_sg} / ${card.de_pl}`, backSub: bothTarget, conjHtml: '', note: card.note || '' };
+        ? { dir, frontIsTarget: false, targetText: bothTarget, tag: `Fortgeschritten · Sg. & Pl. (${dirLabel})`, front: `${deSg} / ${dePl}`, frontSub: 'Nenne Singular & Plural', backMain: bothTarget, backSub: `${deSg} / ${dePl}`, conjHtml: '', note: card.note || '' }
+        : { dir, frontIsTarget: true, targetText: bothTarget, tag: `Fortgeschritten · Sg. & Pl. (${dirLabel})`, front: bothTarget, frontSub: 'Übersetze Singular & Plural', backMain: `${deSg} / ${dePl}`, backSub: bothTarget, conjHtml: '', note: card.note || '' };
     }
     return dir === 'de-target'
-      ? { dir, frontIsTarget: false, targetText: targetSg, tag: `Fortgeschritten · Nomen (${dirLabel})`, front: card.de_sg, frontSub: '', backMain: targetSg, backSub: targetPl ? `Plural: ${targetPl}` : '', conjHtml: '', note: card.note || '' }
-      : { dir, frontIsTarget: true, targetText: targetSg, tag: `Fortgeschritten · Nomen (${dirLabel})`, front: targetSg, frontSub: '', backMain: card.de_sg, backSub: targetPl ? `Plural: ${targetPl} (${card.de_pl})` : '', conjHtml: '', note: card.note || '' };
+      ? { dir, frontIsTarget: false, targetText: targetSg, tag: `Fortgeschritten · Nomen (${dirLabel})`, front: deSg, frontSub: '', backMain: targetSg, backSub: targetPl ? `Plural: ${targetPl}` : auxSub, conjHtml: '', note: card.note || '' }
+      : { dir, frontIsTarget: true, targetText: targetSg, tag: `Fortgeschritten · Nomen (${dirLabel})`, front: targetSg, frontSub: '', backMain: deSg, backSub: targetPl ? `Plural: ${targetPl} (${dePl})` : auxSub, conjHtml: '', note: card.note || '' };
   }
 
   if (card.type === 'verb') {
     const vMode = state.options.verbMode || 'both';
-    const allowedTenses = TENSES.filter(t => (state.options.tenses || []).includes(t.key));
-    const activeTenses = allowedTenses.length > 0 ? allowedTenses : [TENSES[0]];
-    const allowedPersons = (state.options.persons && state.options.persons.length > 0) ? state.options.persons : [0,1,2,3,4,5];
+    const allowedTenses = lang.tenses.filter(t => (state.options.tenses || []).includes(t.key));
+    const activeTenses = allowedTenses.length > 0 ? allowedTenses : [lang.tenses[0]];
+    const allowedPersons = lang.hasPersons
+      ? ((state.options.persons && state.options.persons.length > 0) ? state.options.persons : lang.persons.map((_, i) => i))
+      : [0];
 
     const tenseObj = activeTenses[Math.floor(Math.random() * activeTenses.length)];
     const pIdx = allowedPersons[Math.floor(Math.random() * allowedPersons.length)];
-    const forms = conjugateVerb(card, tenseObj.key);
+    const forms = conjugateVerbForActiveLang(card, tenseObj.key);
+    const hasValidForms = Array.isArray(forms) && forms.some(f => f && f !== '—');
 
-    let tableHtml = `<div style="font-size:0.78rem; color:var(--accent); margin-top:12px; font-weight:700;">${tenseObj.label} (${targetBase})</div><table class="conj-table">`;
-    for (let i = 0; i < 6; i++) {
-      const highlight = (vMode === 'tenses' && i === pIdx) ? 'style="background:rgba(16,185,129,0.2);"' : '';
-      tableHtml += `<tr ${highlight}><td>${PERSONS[i]}</td><td>${forms[i]}</td></tr>`;
+    let tableHtml = '';
+    if (hasValidForms) {
+      tableHtml = `<div style="font-size:0.78rem; color:var(--accent); margin-top:12px; font-weight:700;">${tenseObj.label} (${targetBase})</div><table class="conj-table">`;
+      if (lang.hasPersons) {
+        for (let i = 0; i < lang.persons.length; i++) {
+          const highlight = (vMode === 'tenses' && i === pIdx) ? 'style="background:rgba(16,185,129,0.2);"' : '';
+          tableHtml += `<tr ${highlight}><td>${lang.persons[i]}</td><td>${forms[i] || '—'}</td></tr>`;
+        }
+      } else {
+        tableHtml += `<tr><td>${tenseObj.label.split(' / ')[0]}</td><td>${forms[0] || '—'}</td></tr>`;
+      }
+      tableHtml += '</table>';
     }
-    tableHtml += '</table>';
 
-    const askConjugation = vMode === 'tenses' || (vMode === 'both' && (mode === 'forms' || Math.random() < 0.75));
+    const askConjugation = hasValidForms && (vMode === 'tenses' || (vMode === 'both' && (mode === 'forms' || Math.random() < 0.75)));
 
     if (askConjugation) {
-      return {
-        dir,
-        frontIsTarget: false,
-        targetText: forms[pIdx],
-        tag: `Konjugation · ${tenseObj.label}`,
-        front: `${card.de} (${targetBase})`,
-        frontSub: `Zeit: ${tenseObj.label} · Person: ${PERSONS[pIdx]}`,
-        backMain: `${PERSONS[pIdx]} ${forms[pIdx]}`,
-        backSub: `${targetBase} = ${card.de}`,
-        conjHtml: tableHtml,
-        note: card.note || ''
-      };
+      const targetForm = lang.hasPersons ? (forms[pIdx] || targetBase) : (forms[0] || targetBase);
+      if (targetForm && targetForm !== '—') {
+        const subPrompt = lang.hasPersons
+          ? `Zeit: ${tenseObj.label} · Person: ${lang.persons[pIdx]}`
+          : `Stil / Zeit: ${tenseObj.label}`;
+        const mainAnswer = lang.hasPersons
+          ? `${lang.persons[pIdx]} ${targetForm}`
+          : targetForm;
+        return {
+          dir,
+          frontIsTarget: false,
+          targetText: targetForm,
+          tag: `Verbform · ${tenseObj.label}`,
+          front: `${deBase} (${targetBase})`,
+          frontSub: subPrompt,
+          backMain: mainAnswer,
+          backSub: `${targetBase} = ${deBase}`,
+          conjHtml: tableHtml,
+          note: card.note || ''
+        };
+      }
     }
 
-    const presForms = conjugateVerb(card, 'presente');
-    let presTable = `<div style="font-size:0.78rem; color:var(--accent); margin-top:12px; font-weight:700;">Präsens / Presente</div><table class="conj-table">`;
-    for (let i = 0; i < 6; i++) presTable += `<tr><td>${PERSONS[i]}</td><td>${presForms[i]}</td></tr>`;
-    presTable += '</table>';
-
     return dir === 'de-target'
-      ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Verb · Infinitiv (${dirLabel})`, front: card.de, frontSub: 'Nenne den Infinitiv', backMain: targetBase, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: vMode === 'infinitive' ? '' : presTable, note: card.note || '' }
-      : { dir, frontIsTarget: true, targetText: targetBase, tag: `Verb · Infinitiv (${dirLabel})`, front: targetBase, frontSub: '', backMain: card.de, backSub: card.aux ? `Hilfsverb: ${card.aux}` : '', conjHtml: vMode === 'infinitive' ? '' : presTable, note: card.note || '' };
+      ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Verb · Grundform (${dirLabel})`, front: deBase, frontSub: 'Nenne die Grundform', backMain: targetBase, backSub: auxSub, conjHtml: vMode === 'infinitive' ? '' : tableHtml, note: card.note || '' }
+      : { dir, frontIsTarget: true, targetText: targetBase, tag: `Verb · Grundform (${dirLabel})`, front: targetBase, frontSub: '', backMain: deBase, backSub: auxSub, conjHtml: vMode === 'infinitive' ? '' : tableHtml, note: card.note || '' };
   }
 
   return dir === 'de-target'
-    ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Fortgeschritten · Vokabel (${dirLabel})`, front: card.de, frontSub: '', backMain: targetBase, backSub: '', conjHtml: '', note: card.note || '' }
-    : { dir, frontIsTarget: true, targetText: targetBase, tag: `Fortgeschritten · Vokabel (${dirLabel})`, front: targetBase, frontSub: '', backMain: card.de, backSub: '', conjHtml: '', note: card.note || '' };
+    ? { dir, frontIsTarget: false, targetText: targetBase, tag: `Fortgeschritten · Vokabel (${dirLabel})`, front: deBase, frontSub: '', backMain: targetBase, backSub: auxSub, conjHtml: '', note: card.note || '' }
+    : { dir, frontIsTarget: true, targetText: targetBase, tag: `Fortgeschritten · Vokabel (${dirLabel})`, front: targetBase, frontSub: '', backMain: deBase, backSub: auxSub, conjHtml: '', note: card.note || '' };
 }
 
 function renderBasisVerbDrawer() {
+  const lang = getLangConfig();
   const wrap = document.getElementById('basis-verb-extra-wrap');
   const toggleBtn = document.getElementById('basis-verb-toggle-btn');
   const drawer = document.getElementById('basis-verb-drawer');
@@ -1874,24 +2536,29 @@ function renderBasisVerbDrawer() {
 
   if (!session.basisVerbOpen) return;
 
-  const activeTense = session.basisVerbTense || 'presente';
-  const forms = conjugateVerb(entry.card, activeTense);
+  const activeTense = session.basisVerbTense || lang.tenses[0].key;
+  const forms = conjugateVerbForActiveLang(entry.card, activeTense);
   const targetBase = getTargetText(entry.card, 'base');
 
-  const tabsHtml = TENSES.map(t => {
+  const tabsHtml = lang.tenses.map(t => {
     const shortName = t.label.split(' / ')[0];
     const cls = t.key === activeTense ? 'tense-mini-btn active' : 'tense-mini-btn';
     return `<button class="${cls}" onclick="selectBasisVerbTense('${t.key}')">${shortName}</button>`;
   }).join('');
 
   let rowsHtml = '';
-  for (let i = 0; i < 6; i++) {
-    rowsHtml += `<tr><td>${PERSONS[i]}</td><td>${forms[i]}</td></tr>`;
+  if (lang.hasPersons) {
+    for (let i = 0; i < lang.persons.length; i++) {
+      rowsHtml += `<tr><td>${lang.persons[i]}</td><td>${forms[i] || '—'}</td></tr>`;
+    }
+  } else {
+    const tObj = lang.tenses.find(t => t.key === activeTense) || lang.tenses[0];
+    rowsHtml += `<tr><td>${tObj.label.split(' / ')[0]}</td><td>${forms[0] || '—'}</td></tr>`;
   }
 
   drawer.innerHTML = `
     <div class="tense-mini-bar">${tabsHtml}</div>
-    <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">${targetBase} (${entry.card.de})</div>
+    <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">${targetBase} (${entry.card.de || entry.card.de_sg || ''})</div>
     <table class="conj-table">${rowsHtml}</table>
   `;
 }
@@ -1910,7 +2577,7 @@ function renderCard() {
   stopSpeech();
   session.answerRevealed = false;
   session.basisVerbOpen = false;
-  session.basisVerbTense = 'presente';
+  session.basisVerbTense = getLangConfig().tenses[0]?.key || '';
   document.getElementById('tts-status').textContent = '';
 
   if (session.index >= session.queue.length) {
@@ -1940,6 +2607,11 @@ function renderCard() {
   document.getElementById('skip-card-btn').disabled = false;
 
   updateTtsButtonState();
+
+  const autoSpeech = state.options.autoSpeech !== undefined ? state.options.autoSpeech : true;
+  if (autoSpeech && p.frontIsTarget && p.targetText) {
+    setTimeout(() => speakCurrentDisplay(true), 120);
+  }
 
   const s = getDirSrs(entry.card, entry.dir);
   const key = `${entry.card.id}__${entry.dir}`;
@@ -1981,6 +2653,11 @@ function revealAnswer() {
   document.getElementById('card-note').textContent = p.note ? `💡 ${p.note}` : '';
   renderBasisVerbDrawer();
   updateTtsButtonState();
+
+  const autoSpeech = state.options.autoSpeech !== undefined ? state.options.autoSpeech : true;
+  if (autoSpeech && !p.frontIsTarget && p.targetText) {
+    setTimeout(() => speakCurrentDisplay(true), 120);
+  }
 }
 
 function calcNextSRS(srs, rating, hadFailedInSession = false) {
@@ -2042,8 +2719,8 @@ function recordTodayLogEntry(card, dir, isNewCard, rating) {
   resetDayIfNeeded();
   const key = `${card.id}__${dir}`;
   const title = card.type === 'noun'
-    ? `${card.de_sg} / ${getTargetText(card, 'sg')}`
-    : `${card.de} / ${getTargetText(card, 'base')}`;
+    ? `${card.de_sg || card.de || ''} / ${getTargetText(card, 'sg')}`
+    : `${card.de || card.de_sg || ''} / ${getTargetText(card, 'base')}`;
 
   if (!Array.isArray(state.todayLog)) state.todayLog = [];
   const existing = state.todayLog.find(x => x.key === key);
@@ -2145,8 +2822,9 @@ function importJSON() {
     const newTopics = new Set(state.selectedTopics);
     const orderSet = new Set(getOrderedTopics());
 
-    items.forEach(item => {
-      if (!item.topic || !item.type) return;
+    items.forEach(rawItem => {
+      if (!rawItem.topic || !rawItem.type) return;
+      const item = normalizeImportedCard(rawItem, activeLangCode);
       const id = makeId(item);
       const existingIdx = state.cards.findIndex(c => c.id === id);
       if (existingIdx >= 0) {
@@ -2168,7 +2846,7 @@ function importJSON() {
     saveState();
     renderDashboard();
     populateExportTopicSelect();
-    statusEl.innerHTML = `<span style="color:var(--primary);">✅ Import erfolgreich: ${added} neu, ${updated} aktualisiert.</span>`;
+    statusEl.innerHTML = `<span style="color:var(--primary);">✅ Import erfolgreich (${getLangConfig().name}): ${added} neu, ${updated} aktualisiert.</span>`;
     document.getElementById('import-textarea').value = '';
   } catch (err) {
     statusEl.innerHTML = `<span style="color:var(--danger);">❌ Fehler beim Lesen des JSON: ${err.message}</span>`;
@@ -2179,8 +2857,8 @@ function stripProgressFromCard(card) {
   const clean = {};
   const allowedKeys = [
     'type', 'topic', 'de', 'de_sg', 'de_pl',
-    'it', 'it_sg', 'it_pl', 'target', 'target_sg', 'target_pl',
-    'aux', 'group', 'irregular', 'note'
+    'target', 'target_sg', 'target_pl',
+    'romanization', 'aux', 'group', 'irregular', 'forms', 'note'
   ];
   allowedKeys.forEach(k => {
     if (card[k] !== undefined && card[k] !== null && card[k] !== '') {
@@ -2209,7 +2887,7 @@ function slugifyFilenamePart(str) {
 
 function exportBackup() {
   const dateStr = new Date().toISOString().slice(0, 10);
-  downloadJsonFile(state, `vokabeltrainer-omar-nina-backup-${dateStr}.json`);
+  downloadJsonFile(state, `vokabeltrainer-${activeLangCode}-backup-${dateStr}.json`);
 }
 
 function exportCardsOnly() {
@@ -2219,7 +2897,7 @@ function exportCardsOnly() {
   }
   const dateStr = new Date().toISOString().slice(0, 10);
   const cleanCards = state.cards.map(stripProgressFromCard);
-  downloadJsonFile(cleanCards, `vokabeln-nur-karten-${dateStr}.json`);
+  downloadJsonFile(cleanCards, `vokabeln-${activeLangCode}-nur-karten-${dateStr}.json`);
 }
 
 function populateExportTopicSelect() {
@@ -2254,20 +2932,21 @@ function exportSingleTopic(withProgress) {
 
   if (withProgress) {
     downloadJsonFile({
+      language: activeLangCode,
       topic,
       exportedAt: new Date().toISOString(),
       cards: tCards
-    }, `thema-backup-${slug}-${dateStr}.json`);
+    }, `thema-${activeLangCode}-backup-${slug}-${dateStr}.json`);
   } else {
     downloadJsonFile(
       tCards.map(stripProgressFromCard),
-      `thema-karten-${slug}-${dateStr}.json`
+      `thema-${activeLangCode}-karten-${slug}-${dateStr}.json`
     );
   }
 }
 
 function clearAllCards() {
-  if (!confirm('Bist du dir wirklich sicher, dass du ALLE Karten und Themen unwiderruflich löschen möchtest?')) return;
+  if (!confirm(`Bist du dir wirklich sicher, dass du ALLE Karten und Themen für ${getLangConfig().name} unwiderruflich löschen möchtest?`)) return;
   state.cards = [];
   state.selectedTopics = [];
   state.topicOrder = [];
@@ -2423,7 +3102,7 @@ function renderLibrary() {
 
   let filtered = state.cards.filter(c => {
     const matchesTopic = topicFilter === '__ALL__' || c.topic === topicFilter;
-    const text = `${c.topic} ${c.de || ''} ${c.de_sg || ''} ${getTargetText(c, 'base')} ${getTargetText(c, 'sg')}`.toLowerCase();
+    const text = `${c.topic} ${c.de || ''} ${c.de_sg || ''} ${c.romanization || ''} ${getTargetText(c, 'base')} ${getTargetText(c, 'sg')}`.toLowerCase();
     return matchesTopic && text.includes(q);
   });
 
@@ -2450,7 +3129,7 @@ function renderLibrary() {
     const tPl = getTargetText(c, 'pl');
     const tBase = getTargetText(c, 'base');
     const title = c.type === 'noun' ? (tPl ? `${tSg} / ${tPl}` : tSg) : tBase;
-    const sub = c.type === 'noun' ? (c.de_pl ? `${c.de_sg} / ${c.de_pl}` : c.de_sg) : c.de;
+    const sub = c.type === 'noun' ? (c.de_pl ? `${c.de_sg || c.de} / ${c.de_pl}` : (c.de_sg || c.de)) : (c.de || c.de_sg);
     const sum = getCardSummarySrs(c);
     const rw = getCardTotalRightWrong(c);
     const stageBadge = isCardAdvancedReady(c) ? '🚀 Fortg.' : `🌱 ${sum.goodReps || 0}/3`;
@@ -2496,8 +3175,7 @@ function switchView(name) {
   }
 }
 
-loadState();
-renderDashboard();
+initApp();
 </script>
 </body>
 </html>
