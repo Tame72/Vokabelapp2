@@ -43,6 +43,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      min-height: 54px;
     }
     header h1 { font-size: 1.04rem; margin: 0; display: flex; align-items: center; gap: 8px; }
     .lang-switcher {
@@ -84,7 +85,7 @@
       margin-bottom: 16px;
       border: 1px solid rgba(255,255,255,0.06);
     }
-    .panel h2 { font-size: 1rem; margin: 0 0 12px 0; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+    .panel h2 { font-size: 1rem; margin: 0 0 12px 0; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sub-label { font-size: 0.8rem; color: var(--text-muted); margin: 10px 0 6px 0; display: flex; justify-content: space-between; align-items: center; }
 
     /* Today Learned Summary & Drawer */
@@ -191,12 +192,6 @@
       color: var(--accent) !important;
       text-align: left;
     }
-    .limit-hint {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      flex: 1;
-      text-align: right;
-    }
     input[type="range"] {
       width: 100%;
       accent-color: var(--primary);
@@ -214,11 +209,43 @@
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
     .stat-box { background: var(--surface); padding: 12px 8px; border-radius: 14px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
     .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
-    .stat-num.danger { color: var(--danger); }
+    .stat-num.learned { color: var(--accent); }
     .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
+    /* Collapsible Topics Header */
+    .topics-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .topics-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .topics-collapse-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .topics-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     /* Topic Chips & Reorder Controls */
-    .topic-list { display: flex; flex-direction: column; gap: 8px; }
+    .topic-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     .topic-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--surface-2); padding: 10px 12px; border-radius: 12px;
@@ -237,11 +264,17 @@
     .topic-item.drag-over-bottom {
       border-bottom: 3px solid var(--accent);
     }
+    .topic-move-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
     .drag-handle {
       color: var(--text-muted);
       font-size: 1.15rem;
       font-weight: 700;
-      padding: 4px 6px 4px 2px;
+      padding: 4px 5px 4px 2px;
       cursor: grab;
       touch-action: none;
       display: flex;
@@ -251,6 +284,36 @@
       letter-spacing: -1px;
     }
     .drag-handle:active { cursor: grabbing; color: var(--accent); }
+    .move-arrows {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .move-arrow-btn {
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 6px;
+      width: 24px;
+      height: 20px;
+      font-size: 0.68rem;
+      line-height: 1;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .move-arrow-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .move-arrow-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
     .topic-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
     .topic-title { font-weight: 600; font-size: 0.96rem; word-break: break-word; }
     .topic-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
@@ -563,7 +626,6 @@
         <input type="range" id="new-words-slider" min="0" max="60" step="1" value="20" oninput="updateNewWordsLimit(this.value)" />
         <div class="limit-input-row">
           <input type="number" id="new-words-input" class="limit-num-input" min="0" max="999999" step="1" value="20" oninput="updateNewWordsLimit(this.value)" />
-          <span class="limit-hint">Frei eintippbar (z. B. 20, 30 oder 10000)</span>
         </div>
       </div>
 
@@ -575,7 +637,6 @@
         <input type="range" id="max-cards-slider" min="10" max="300" step="5" value="100" oninput="updateMaxCardsLimit(this.value)" />
         <div class="limit-input-row">
           <input type="number" id="max-cards-input" class="limit-num-input" min="1" max="999999" step="1" value="100" oninput="updateMaxCardsLimit(this.value)" />
-          <span class="limit-hint">Frei eintippbar</span>
         </div>
       </div>
 
@@ -601,22 +662,25 @@
         <div class="stat-label">Vokabeln insgesamt</div>
       </div>
       <div class="stat-box">
-        <div class="stat-num danger" id="stat-weak">0</div>
-        <div class="stat-label">Unsicher / Geraten</div>
+        <div class="stat-num learned" id="stat-learned">0</div>
+        <div class="stat-label">Gelernt</div>
       </div>
     </div>
 
-    <div id="neglected-alert" class="panel" style="display:none; border-color: rgba(245,158,11,0.4);">
-      <h2 style="color:#fbbf24;">⏰ Vernachlässigte Themen</h2>
-      <div id="neglected-list" style="font-size:0.88rem; color:var(--text);"></div>
-    </div>
-
     <div class="panel">
-      <h2>
-        <span>Themen wählen</span>
-        <button onclick="toggleAllTopics()" style="background:none;border:none;color:var(--accent);font-size:0.82rem;font-weight:600;cursor:pointer;">Alle / Keine</button>
-      </h2>
-      <div id="topic-list" class="topic-list"></div>
+      <div class="topics-header-bar" onclick="toggleTopicsPanel()">
+        <div class="topics-header-left">
+          <span>Themen wählen</span>
+          <span class="topics-collapse-pill" id="topics-selected-summary">0/0 aktiv</span>
+        </div>
+        <div class="topics-header-actions">
+          <button onclick="event.stopPropagation(); toggleAllTopics()" style="background:none;border:none;color:var(--accent);font-size:0.82rem;font-weight:600;cursor:pointer;">Alle / Keine</button>
+          <span id="topics-collapse-arrow" style="color:var(--accent); font-size:0.85rem; font-weight:700;">▾</span>
+        </div>
+      </div>
+      <div id="topics-panel-body">
+        <div id="topic-list" class="topic-list"></div>
+      </div>
     </div>
 
     <div class="panel">
@@ -1051,6 +1115,7 @@ function createFreshState(langCode) {
     cards: [],
     selectedTopics: [],
     topicOrder: [],
+    topicsCollapsed: false,
     newWordsPerDay: 20,
     maxCardsPerDay: 100,
     extraCardsChoice: 20,
@@ -1084,6 +1149,12 @@ function renderLangSwitcher() {
     const active = l.code === activeLangCode ? 'active' : '';
     return `<button class="lang-pill-btn ${active}" onclick="switchLanguage('${l.code}')" title="${l.name}">${l.flag} ${l.shortLabel}</button>`;
   }).join('');
+}
+
+function updateLangSwitcherVisibility(viewName) {
+  const wrap = document.getElementById('lang-switcher');
+  if (!wrap) return;
+  wrap.style.display = viewName === 'study' ? 'none' : 'flex';
 }
 
 function switchLanguage(newCode) {
@@ -1367,6 +1438,43 @@ function getOrderedTopics() {
   return merged;
 }
 
+function moveTopicByStep(topic, delta) {
+  const ordered = getOrderedTopics();
+  const idx = ordered.indexOf(topic);
+  if (idx < 0) return;
+  const targetIdx = idx + delta;
+  if (targetIdx < 0 || targetIdx >= ordered.length) return;
+  ordered.splice(idx, 1);
+  ordered.splice(targetIdx, 0, topic);
+  state.topicOrder = ordered;
+  saveState();
+  renderDashboard();
+}
+
+function toggleTopicsPanel() {
+  state.topicsCollapsed = !state.topicsCollapsed;
+  saveState();
+  syncTopicsCollapseUI();
+}
+
+function syncTopicsCollapseUI() {
+  const body = document.getElementById('topics-panel-body');
+  const arrow = document.getElementById('topics-collapse-arrow');
+  const summary = document.getElementById('topics-selected-summary');
+  const allTopics = getOrderedTopics();
+  const activeCount = state.selectedTopics.filter(t => allTopics.includes(t)).length;
+
+  if (summary) {
+    summary.textContent = `${activeCount}/${allTopics.length} aktiv`;
+  }
+  if (body) {
+    body.style.display = state.topicsCollapsed ? 'none' : 'block';
+  }
+  if (arrow) {
+    arrow.textContent = state.topicsCollapsed ? '▸' : '▾';
+  }
+}
+
 let draggedTopicName = null;
 let touchDragTopic = null;
 
@@ -1522,6 +1630,7 @@ function loadStateForLanguage(langCode) {
         cards: Array.isArray(parsed.cards) ? parsed.cards.map(c => normalizeImportedCard(c, langCode)) : [],
         selectedTopics: Array.isArray(parsed.selectedTopics) ? parsed.selectedTopics : [],
         topicOrder: Array.isArray(parsed.topicOrder) ? parsed.topicOrder : [],
+        topicsCollapsed: !!parsed.topicsCollapsed,
         newWordsPerDay: typeof parsed.newWordsPerDay === 'number' ? parsed.newWordsPerDay : 20,
         maxCardsPerDay: typeof parsed.maxCardsPerDay === 'number' ? parsed.maxCardsPerDay : (parsed.dailyGoal || 100),
         extraCardsChoice: typeof parsed.extraCardsChoice === 'number' ? parsed.extraCardsChoice : 20,
@@ -1559,6 +1668,7 @@ function initApp() {
   const savedLang = localStorage.getItem(ACTIVE_LANG_KEY);
   activeLangCode = (savedLang && LANGUAGES[savedLang]) ? savedLang : 'it';
   renderLangSwitcher();
+  updateLangSwitcherVisibility('home');
   applyLanguageLabels();
   loadStateForLanguage(activeLangCode);
   renderDashboard();
@@ -2036,10 +2146,12 @@ function renderDashboard() {
 
   const now = Date.now();
   const uniqueWordsCount = new Set(state.cards.map(getWordSignature)).size;
-  const weakCount = state.cards.filter(c => {
-    const d = ensureDirectionSrs(c);
-    return d['de-target'].lastRating === 3 || d['de-target'].lastRating === 4 || d['target-de'].lastRating === 3 || d['target-de'].lastRating === 4;
-  }).length;
+  const learnedSignatures = new Set(
+    state.cards
+      .filter(c => getCardTotalRightWrong(c).right >= 1)
+      .map(getWordSignature)
+  );
+  const learnedCount = learnedSignatures.size;
 
   const maxCards = state.maxCardsPerDay || 100;
   const doneCards = state.doneCardsToday || 0;
@@ -2047,22 +2159,21 @@ function renderDashboard() {
 
   document.getElementById('extend-challenge-box').style.display = limitReached ? 'block' : 'none';
   document.getElementById('stat-total').textContent = uniqueWordsCount;
-  document.getElementById('stat-weak').textContent = weakCount;
+  document.getElementById('stat-learned').textContent = learnedCount;
 
   syncOptionsUI();
   renderTodayPanel();
 
   const topics = getOrderedTopics();
+  syncTopicsCollapseUI();
+
   const listEl = document.getElementById('topic-list');
   listEl.innerHTML = '';
 
   if (topics.length === 0) {
     listEl.innerHTML = `<div class="empty-state">Noch keine Themen für <strong>${getLangConfig().name}</strong> vorhanden. Importiere unten im Reiter <strong>Import</strong> deine eigenen JSON-Pakete.</div>`;
-    document.getElementById('neglected-alert').style.display = 'none';
     return;
   }
-
-  const neglectedTopics = [];
 
   topics.forEach((topic, tIdx) => {
     const tCards = state.cards.filter(c => c.topic === topic);
@@ -2074,10 +2185,6 @@ function renderDashboard() {
     const lastRev = Math.max(...tCards.map(c => getCardSummarySrs(c).lastReviewed || 0));
     const daysAgo = lastRev === 0 ? null : Math.floor((now - lastRev) / DAY_MS);
     const isNeglected = (daysAgo === null && tCards.length > 0) || (daysAgo !== null && daysAgo >= 4) || (tDue / tCards.length >= 0.6);
-
-    if (isNeglected) {
-      neglectedTopics.push({ topic, daysAgo, tDue });
-    }
 
     const isSelected = state.selectedTopics.includes(topic);
     const div = document.createElement('div');
@@ -2091,9 +2198,17 @@ function renderDashboard() {
     div.ondrop = (e) => handleTopicDrop(e, topic);
     div.ondragend = (e) => handleTopicDragEnd(e);
 
+    const isFirst = tIdx === 0;
+    const isLast = tIdx === topics.length - 1;
     const lastText = daysAgo === null ? 'Noch nie gelernt' : daysAgo === 0 ? 'Heute geübt' : `Vor ${daysAgo} Tag(en)`;
     div.innerHTML = `
-      <div class="drag-handle" title="Ziehen zum Verschieben" onclick="event.stopPropagation()">⋮⋮</div>
+      <div class="topic-move-controls" onclick="event.stopPropagation()">
+        <div class="drag-handle" title="Ziehen zum Verschieben">⋮⋮</div>
+        <div class="move-arrows">
+          <button type="button" class="move-arrow-btn" title="Nach oben" ${isFirst ? 'disabled' : ''} onclick="moveTopicByStep('${topic.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', -1)">▲</button>
+          <button type="button" class="move-arrow-btn" title="Nach unten" ${isLast ? 'disabled' : ''} onclick="moveTopicByStep('${topic.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', 1)">▼</button>
+        </div>
+      </div>
       <div class="topic-info">
         <span class="topic-title">${isSelected ? '✅' : '⬜'} ${topic}</span>
         <span class="topic-meta">${tCards.length} Vokabeln · ${tAdv} fortgeschritten · ${lastText}</span>
@@ -2112,17 +2227,6 @@ function renderDashboard() {
     }
     listEl.appendChild(div);
   });
-
-  const alertBox = document.getElementById('neglected-alert');
-  if (neglectedTopics.length > 0) {
-    alertBox.style.display = 'block';
-    document.getElementById('neglected-list').innerHTML = neglectedTopics
-      .slice(0, 3)
-      .map(n => `• <strong>${n.topic}</strong> (${n.daysAgo === null ? 'noch unberührt' : `vor ${n.daysAgo} Tagen`}, ${n.tDue} fällig)`)
-      .join('<br>');
-  } else {
-    alertBox.style.display = 'none';
-  }
 }
 
 function toggleTopic(topic) {
@@ -3163,6 +3267,7 @@ function switchView(name) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById(`view-${name}`).classList.add('active');
   document.getElementById(`nav-${name}`).classList.add('active');
+  updateLangSwitcherVisibility(name);
 
   if (name === 'home') renderDashboard();
   if (name === 'import') populateExportTopicSelect();
